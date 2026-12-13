@@ -20,8 +20,8 @@ const lessons = {
     focus: "/ð/",
     tip: "Use the same tongue position as /θ/, but turn your voice on. Feel vibration in your throat.",
     ar: "نفس مكان اللسان في /θ/، لكن شغّلي صوتك وحسي باهتزاز في الحنجرة.",
-    pair: "this /ðɪs/ — thin /θɪn/",
-    pairTip: "/ð/ is voiced; /θ/ is voiceless. Keep the tongue position similar and change the voicing.",
+    pair: "those — doze",
+    pairTip: "A clearer minimal pair for the first sound: /ð/ in those is voiced and continuous; /d/ in doze starts with a brief stop.",
     sentence: "I think this is the right thing to do."
   },
   right: {
@@ -75,7 +75,7 @@ const soundExamples = {
 
 const contrastWords = {
   think: ["think", "sink", "think", "sink"],
-  this: ["this", "thin", "this", "thin"],
+  this: ["those", "doze", "those", "doze"],
   right: ["right", "light", "right", "light"],
   thing: ["thing", "sing", "thing", "sing"],
   do: ["fool", "full", "fool", "full"]
@@ -124,13 +124,9 @@ style.textContent = `
 #pronunciation-studio .ps-token.weak{color:var(--muted);font-size:.9em}
 #pronunciation-studio .ps-note{font-size:13px;color:var(--muted);margin-top:10px}
 #pronunciation-studio .ps-select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-#pronunciation-studio .ps-articulation{margin-top:12px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
-#pronunciation-studio .ps-articulation svg{display:block;width:100%;max-width:360px;height:auto;margin:6px auto}
-#pronunciation-studio .ps-articulation .mouth-line{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
-#pronunciation-studio .ps-articulation .tongue{fill:#e98b91;stroke:#9e3f50;stroke-width:2}
-#pronunciation-studio .ps-articulation .teeth{fill:#fff;stroke:#7d8795;stroke-width:1.5}
-#pronunciation-studio .ps-articulation .air{fill:none;stroke:#2598c7;stroke-width:2.5;stroke-dasharray:5 4;stroke-linecap:round}
-#pronunciation-studio .ps-articulation .label{font-size:11px;fill:var(--ink)}
+#pronunciation-studio .ps-articulation{margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+#pronunciation-studio .ps-articulation ol{padding-left:22px;margin:8px 0}
+#pronunciation-studio .ps-resource{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;color:var(--blue);text-decoration:none;background:var(--card);font-weight:700}
 #pronunciation-studio .ps-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 #pronunciation-studio .ps-legend span{display:inline-flex;align-items:center;gap:5px}
 #pronunciation-studio .ps-dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:#e98b91}
@@ -186,7 +182,7 @@ root.innerHTML = `
     <div class="ps-controls"><button id="ps-chunk-play">▶ Hear connected sentence</button><button class="alt" id="ps-chunk-slow">🐢 Hear slowly</button></div>
     <div class="ps-note">Blue = stronger beat. The linking mark shows a smooth connection, not an extra sound. These are teaching cues, not measured stress results.</div>
   </div>
-  <div class="ps-note">Prototype status: playback uses an English voice installed in your browser/device. It is not a curated studio recording. No audio is uploaded or saved by this demo.</div>
+  <div class="ps-note">Word playback uses your device's English text-to-speech voice. Isolated phoneme audio opens in an external phonetics reference; it is not simulated by reading example words. No learner audio is uploaded or saved by this demo.</div>
 `;
 
 function chooseVoice() {
@@ -222,47 +218,13 @@ function speakSequence(words, rate = 0.88) {
   });
 }
 
-function speakSound(sound) {
+function speakSoundExamples(sound) {
   const examples = soundExamples[sound] || [lessons[selectedWord].word];
   speakSequence(examples, 0.78);
 }
 
-function articulationSvg(sound) {
-  const key = sound;
-  let tongue = "M105 111 Q145 96 190 109 Q164 124 125 122 Z";
-  let label = "Tongue relaxed in the mouth";
-  let airflow = '<path class="air" d="M245 90 C270 88 286 88 302 88"/>';
-  if (key === "/θ/" || key === "/ð/") {
-    tongue = "M105 111 Q155 100 222 91 Q240 88 252 95 L244 104 Q220 101 190 117 Q145 129 112 122 Z";
-    label = "Tongue tip gently between the teeth";
-  } else if (key === "/ŋ/" || key === "/k/") {
-    tongue = "M105 111 Q155 116 180 88 Q198 72 220 85 Q193 113 150 125 L112 122 Z";
-    label = key === "/ŋ/" ? "Back of tongue raised; sound continues through the nose" : "Back of tongue closes, then releases";
-    airflow = key === "/ŋ/" ? '<path class="air" d="M165 82 Q155 56 175 38"/>' : '<path class="air" d="M245 90 C270 88 286 88 302 88"/>';
-  } else if (key === "/s/" || key === "/t/" || key === "/d/") {
-    tongue = "M105 111 Q150 112 194 93 Q211 87 225 92 L219 101 Q188 116 145 125 L112 122 Z";
-    label = "Tongue tip near the ridge behind the upper teeth";
-  } else if (key === "/r/ or /ɹ/") {
-    tongue = "M105 111 Q142 91 177 93 Q197 95 210 104 Q176 119 130 123 Z";
-    label = "Tongue shaped without touching the roof";
-  } else if (key === "/ɪ/" || key === "/aɪ/") {
-    tongue = "M105 111 Q140 80 184 87 Q203 91 216 101 Q176 118 128 123 Z";
-    label = "Front of tongue raised; jaw relaxed";
-  } else if (key === "/uː/ or /u/") {
-    tongue = "M105 111 Q151 104 179 88 Q198 82 216 94 Q183 119 130 124 Z";
-    label = "Back of tongue raised; lips gently rounded";
-  }
-  return `<svg viewBox="0 0 320 170" role="img" aria-label="Simplified side-view mouth and tongue position: ${escapeHTML(label)}">
-    <title>${escapeHTML(label)}</title>
-    <path class="mouth-line" d="M25 82 Q55 30 140 30 Q205 30 236 55 L260 70 Q270 80 257 96 Q242 115 220 125 Q170 150 93 137 Q45 129 25 105"/>
-    <path class="mouth-line" d="M48 70 Q115 47 202 60 Q224 64 238 78"/>
-    <path class="teeth" d="M220 61 L247 67 L250 88 L228 84 Z"/>
-    <path class="teeth" d="M222 91 L246 96 L239 108 L218 103 Z"/>
-    <path class="tongue" d="${tongue}"/>
-    ${airflow}
-    <text class="label" x="18" y="158">Simplified side view · not to scale</text>
-    <text class="label" x="252" y="48" text-anchor="end">teeth</text>
-  </svg>`;
+function openIsolatedSoundReference() {
+  window.open("https://software.sil.org/ipa-help/", "_blank", "noopener,noreferrer");
 }
 
 function renderSentence() {
@@ -287,7 +249,7 @@ function renderWordCard() {
     <div class="hint" style="margin:0">Selected word · Guided learning</div>
     <h3 style="font-size:28px;margin:4px 0">${escapeHTML(lesson.word)}</h3>
     <div class="ps-ipa">${escapeHTML(ipa)}</div>
-    <div class="hint" style="margin:4px 0">Tap a sound to hear example words and open its explanation.</div>
+    <div class="hint" style="margin:4px 0">Tap a sound to open its explanation. Use the separate buttons below for example words or an isolated-sound reference.</div>
     <div class="ps-sounds">${lesson.sounds.map(sound =>
       `<button class="ps-sound" data-sound="${escapeHTML(sound)}" aria-pressed="${sound===selectedSound}">${escapeHTML(sound)}</button>`
     ).join("")}</div>
@@ -296,9 +258,11 @@ function renderWordCard() {
       <p>${escapeHTML(selectedSound===lesson.focus ? lesson.tip : help[1])}</p>
       <p class="ar">${escapeHTML(selectedSound===lesson.focus ? lesson.ar : help[2])}</p>
       <div class="ps-articulation">
-        <b>How your mouth and tongue move</b>
-        ${articulationSvg(selectedSound)}
-        <div class="ps-note">Use this as a simple position guide. Small differences in tongue shape are normal.</div>
+        <b>How to make this sound</b>
+        <ol><li>${escapeHTML(help[1])}</li><li>Say the example word slowly, then repeat it at normal speed.</li></ol>
+        <a class="ps-resource" href="https://software.sil.org/ipa-help/" target="_blank" rel="noopener noreferrer">Listen to the isolated sound ↗</a>
+        <a class="ps-resource" href="https://www.seeingspeech.ac.uk/" target="_blank" rel="noopener noreferrer">See real tongue and mouth movement ↗</a>
+        <div class="ps-note">These external phonetics resources provide recorded sound and research-based articulatory visuals. The unclear homemade drawing has been removed.</div>
       </div>
     </div>
     <div class="ps-card" style="margin-top:8px;background:var(--bg)">
@@ -307,7 +271,8 @@ function renderWordCard() {
       <p class="hint">${escapeHTML(lesson.pairTip)}</p>
     </div>
     <div class="ps-controls">
-      <button id="ps-sound-play">🔊 Hear sound</button>
+      <button id="ps-sound-play">🔊 Hear example words</button>
+      <button class="alt" id="ps-isolated-play">🎧 Isolated sound ↗</button>
       <button id="ps-word-play">▶ Hear word</button>
       <button class="alt" id="ps-word-slow">🐢 Slow word</button>
       <button class="alt" id="ps-pair-play">⇄ Hear contrast</button>
@@ -318,12 +283,12 @@ function renderWordCard() {
   card.querySelectorAll("[data-sound]").forEach(button => button.addEventListener("click", () => {
     selectedSound = button.dataset.sound;
     renderWordCard();
-    speakSound(selectedSound);
   }));
-  card.querySelector("#ps-sound-play").onclick = () => speakSound(selectedSound);
+  card.querySelector("#ps-sound-play").onclick = () => speakSoundExamples(selectedSound);
+  card.querySelector("#ps-isolated-play").onclick = openIsolatedSoundReference;
   card.querySelector("#ps-word-play").onclick = () => speak(lesson.word, 0.92);
   card.querySelector("#ps-word-slow").onclick = () => speak(lesson.word, 0.52);
-  card.querySelector("#ps-pair-play").onclick = () => speakSequence(contrastWords[selectedWord], 0.82);
+  card.querySelector("#ps-pair-play").onclick = () => speakSequence(contrastWords[selectedWord], 0.72);
   card.querySelector("#ps-sentence-context").onclick = () => speak(lesson.sentence, 0.9);
 }
 
