@@ -239,7 +239,7 @@ function speakSoundExamples(sound) {
 }
 
 function openIsolatedSoundReference() {
-  window.open("https://software.sil.org/ipa-help/", "_blank", "noopener,noreferrer");
+  window.open("https://ipahelp.languagetechnology.org/", "_blank", "noopener,noreferrer");
 }
 
 function renderSentence() {
@@ -275,7 +275,7 @@ function renderWordCard() {
       <div class="ps-articulation">
         <b>How to make this sound</b>
         <ol><li>${escapeHTML(help[1])}</li><li>Say the example word slowly, then repeat it at normal speed.</li></ol>
-        <a class="ps-resource" href="https://software.sil.org/ipa-help/" target="_blank" rel="noopener noreferrer">Listen to the isolated sound ↗</a>
+        <a class="ps-resource" href="https://ipahelp.languagetechnology.org/" target="_blank" rel="noopener noreferrer">Listen to the isolated sound ↗</a>
         <a class="ps-resource" href="https://www.seeingspeech.ac.uk/" target="_blank" rel="noopener noreferrer">See real tongue and mouth movement ↗</a>
         <div class="ps-note">These external phonetics resources provide recorded sound and research-based articulatory visuals. The unclear homemade drawing has been removed.</div>
       </div>
