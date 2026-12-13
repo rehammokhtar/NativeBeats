@@ -1,38 +1,35 @@
-# NativeBeats AI Speaking Partner — local setup
+# NativeBeats AI Speaking Partner — free local setup
 
-## What the preview does
-- Uses browser speech recognition for microphone input where supported.
-- Provides a text-entry fallback.
-- Sends recognized text and recent conversation turns to the NativeBeats server.
-- Calls the OpenAI Responses API from the server, never directly from the browser.
-- Reads the coach's next question and correction aloud using browser text-to-speech.
-- Keeps conversation turns in page memory only; this feature does not save them to learner history.
-- Does not upload raw microphone recordings to the NativeBeats server and does not claim to assess phoneme-level pronunciation.
+## Free-by-design approach
+- No OpenAI API key, paid AI API, subscription, or per-message charge is required.
+- The language model runs locally in the learner's browser using WebLLM/WebGPU.
+- The model is downloaded once (approximately 1 GB; exact size depends on the selected model) and cached by the browser for later use.
+- Browser speech synthesis reads the coach's responses aloud.
+- Browser speech recognition is optional and depends on the browser. Some browsers may process recognition audio using their own online service. For a more private option, learners can type their answers.
+- The conversation is kept in page memory only and is not saved to learner history.
 
-## Connect the AI service on Windows PowerShell
+## Run locally
+1. Update the branch:
+   `git fetch origin`
+   `git switch feature/ai-speaking-partner`
+   `git pull origin feature/ai-speaking-partner`
+2. Start NativeBeats:
+   `npm.cmd start`
+3. Open http://localhost:3000/
+4. Choose **AI Speaking Partner** under **Practice & Review**.
+5. Select British or American English and press **Load free AI model**.
+6. Wait for the initial model download to finish. The first download requires an internet connection.
+7. Confirm the adult-only notice, then speak or type an answer.
 
-1. Create an API key in your OpenAI developer account.
-2. In the PowerShell window used to start NativeBeats, set the key (replace the placeholder with your own secret):
+## Device and browser requirements
+- A modern browser with WebGPU support (current Chrome or Edge on a compatible computer is the recommended starting point).
+- Enough free memory and graphics resources to load the local model. Older or low-memory devices may not run it reliably.
+- Internet access for the initial model download and the browser module; after the model is cached, model inference runs on-device.
+- If WebGPU is unavailable, the app displays a message and the learner can still use the other NativeBeats lessons. Do not silently switch to a paid API.
 
-   $env:OPENAI_API_KEY="YOUR_API_KEY"
-
-3. Optional: set a different API model if your account uses another supported model:
-
-   $env:OPENAI_MODEL="gpt-6.2-sol"
-
-4. Start or restart the local server:
-
-   npm.cmd start
-
-5. Open http://localhost:3000/ and choose AI Speaking Partner from Practice & Review.
-6. Confirm the adult-only notice, allow microphone access, and start speaking. Use the text box if browser speech recognition is unavailable.
-
-The environment variable is available only to processes started from that PowerShell session. Do not paste your API key into index.html, JavaScript, GitHub commits, screenshots, or chat messages. Never commit a real .env file.
-
-## Important limitations
-- A working AI conversation requires a valid API key, API access, and available model access. API usage may incur charges.
-- Microphone recognition depends on browser support and browser/vendor privacy behavior. The browser may process audio outside NativeBeats.
-- The coach corrects the recognized transcript; it cannot infer how accurately individual sounds were spoken from text alone.
-- This preview is adult-only. Do not enable it for children or teens until separate consent, safety, privacy, and age-specific validation are completed.
-- The local Express endpoint has a basic in-memory rate limit. A public deployment additionally needs authenticated users, stronger abuse controls, monitoring, and server-side secret management.
-- GitHub Pages is static hosting and cannot run this Express API. Production deployment needs a backend host and protected environment variables.
+## Important limits
+- “Free to use” means no AI API billing or subscription is required for this feature. It does not mean every device can run the model or that hosting, development and maintenance have zero costs.
+- Speech recognition support varies. Browser speech recognition may use an external browser-provider service; typed input is the fully optional fallback.
+- The coach corrects recognized or typed text. It cannot score the learner's actual phoneme production, accent, stress or intonation from text.
+- This preview is adult-only. Do not enable it for children or teens until separate age-appropriate safety, consent, privacy and validation work is completed.
+- The app does not send learner messages to a NativeBeats AI backend. Do not add a paid cloud fallback without an explicit product decision and clear user disclosure.
