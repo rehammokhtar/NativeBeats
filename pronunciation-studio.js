@@ -20,8 +20,8 @@ const lessons = {
     focus: "/ð/",
     tip: "Use the same tongue position as /θ/, but turn your voice on. Feel vibration in your throat.",
     ar: "نفس مكان اللسان في /θ/، لكن شغّلي صوتك وحسي باهتزاز في الحنجرة.",
-    pair: "those — doze",
-    pairTip: "A clearer minimal pair for the first sound: /ð/ in those is voiced and continuous; /d/ in doze starts with a brief stop.",
+    pair: "then — ten",
+    pairTip: "Listen to the first sound only: /ð/ in then is a voiced, continuous TH; /t/ in ten is a short stop made with the tongue behind the upper teeth.",
     sentence: "I think this is the right thing to do."
   },
   right: {
@@ -75,7 +75,7 @@ const soundExamples = {
 
 const contrastWords = {
   think: ["think", "sink", "think", "sink"],
-  this: ["those", "doze", "those", "doze"],
+  this: ["then", "ten", "then", "ten"],
   right: ["right", "light", "right", "light"],
   thing: ["thing", "sing", "thing", "sing"],
   do: ["fool", "full", "fool", "full"]
@@ -170,15 +170,16 @@ root.innerHTML = `
       I <span class="ps-main">ˈTHINK</span> this<span class="ps-link">‿</span>is the
       <span class="ps-main">ˈRIGHT</span> <span class="ps-main">ˈTHING</span>
       <span class="ps-weak">tə</span> <span class="ps-main">ˈDO</span>.
-      <small>Read the marked words more strongly. Join “this‿is” smoothly. Say “to” lightly as /tə/.</small>
+      <small>Read the blue words with a stronger beat. Join “this” to “is”. Keep “to” short and light.</small>
     </div>
     <div class="ps-legend" style="margin-top:10px">
       <span><i class="ps-dot" style="background:#1769aa"></i> Main stress (ˈ)</span>
       <span><i class="ps-dot" style="background:#20a58d"></i> Linking (‿)</span>
       <span><i class="ps-dot" style="background:#9aa3af"></i> Weak form</span>
     </div>
-    <p style="margin-bottom:6px"><b>How to say it:</b> keep “I think” together, flow from “this” into “is” without a pause, make “to” short and light, then give “do” the main beat.</p>
-    <p class="hint" id="ps-connected-ipa" style="margin-top:4px"></p>
+    <p style="margin-bottom:6px"><b>Read it this way:</b></p>
+    <div class="ps-reading" style="font-size:20px;font-weight:750;letter-spacing:.02em">I <span class="ps-main">THINK</span> this <span class="ps-link">iz</span> thuh <span class="ps-main">RIGHT THING</span> tuh <span class="ps-main">DO</span>.</div>
+    <p class="hint" style="margin-top:6px">“iz”, “thuh” and “tuh” are simple reading hints for the reduced words—not new spellings to memorize. For both accents, pronounce the first sound in THINK and THING with your tongue lightly between your teeth. In THIS, use the same tongue position but turn your voice on.</p>
     <div class="ps-controls"><button id="ps-chunk-play">▶ Hear connected sentence</button><button class="alt" id="ps-chunk-slow">🐢 Hear slowly</button></div>
     <div class="ps-note">Blue = stronger beat. The linking mark shows a smooth connection, not an extra sound. These are teaching cues, not measured stress results.</div>
   </div>
@@ -308,17 +309,13 @@ root.addEventListener("click", event => {
 document.getElementById("ps-accent").addEventListener("change", event => {
   accent = event.target.value;
   renderWordCard();
-  document.getElementById("ps-connected-ipa").textContent = accent === "ssbe"
-    ? "Connected reading guide (SSBE): /aɪ ˈθɪŋk ðɪsɪz ðə ˈraɪt ˈθɪŋ tə ˈduː/"
-    : "Connected reading guide (General American): /aɪ ˈθɪŋk ðɪsɪz ðə ˈɹaɪt ˈθɪŋ tə ˈdu/";
+
 });
 document.getElementById("ps-sentence-play").onclick = () => speak("I think this is the right thing to do.", 0.92);
 document.getElementById("ps-sentence-slow").onclick = () => speak("I think this is the right thing to do.", 0.52);
 document.getElementById("ps-chunk-play").onclick = () => speak("I think this is the right thing to do.", 0.92);
 document.getElementById("ps-chunk-slow").onclick = () => speak("I think this is the right thing to do.", 0.50);
-document.getElementById("ps-connected-ipa").textContent = accent === "ssbe"
-  ? "Connected reading guide (SSBE): /aɪ ˈθɪŋk ðɪsɪz ðə ˈraɪt ˈθɪŋ tə ˈduː/"
-  : "Connected reading guide (General American): /aɪ ˈθɪŋk ðɪsɪz ðə ˈɹaɪt ˈθɪŋ tə ˈdu/";
+
 
 
 if ("speechSynthesis" in window) {
