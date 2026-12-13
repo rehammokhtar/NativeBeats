@@ -177,3 +177,14 @@ These are proposed boundaries, not files created in this specification commit.
 - Verify SSBE and GA reference assets.
 - Review privacy, retention, accessibility, and child-safety boundaries.
 - Release only after explicit product approval.
+
+
+## Interaction refinements from learner testing
+
+- Tapping a phoneme plays a short set of spoken example words containing that sound, then updates the visual articulation guide. A separate **Hear sound** control replays those examples.
+- Browser speech synthesis must receive actual example words for phoneme playback; do not pass IPA strings or slash-delimited phonetic notation to TTS as if they were ordinary words.
+- Minimal-pair playback uses an explicit ordered list of real orthographic words (for example, “think … sink … think … sink”). Never send slash-delimited IPA text to speech synthesis.
+- Slow word and sentence controls request a substantially reduced speech rate (approximately 0.50–0.55) and retain normal pitch. The actual rate remains device/browser dependent and must be checked on supported browsers.
+- Connected speech display uses consistent visual cues: **ˈ** for main stress, **‿** for linking, and muted styling for weak forms. Include a readable instruction line and accent-specific broad IPA.
+- Include a simplified side-view mouth/tongue illustration for the selected sound, with an explicit note that it is a learning schematic, not an anatomical or exact-to-scale diagram.
+- Keep all guidance curriculum-led; do not imply that a visual cue or playback feature measures the learner's own production.
