@@ -1157,10 +1157,10 @@ function go(k){cur=k;hush();document.querySelectorAll(".panel").forEach(p=>p.cla
     ?`<div class="subnav">${kidsNav.map(([id,lbl])=>`<button data-knav="${id}" class="${(window._kTab||"home")===id?"on":""}">${lbl}</button>`).join("")}</div>`
     :(()=>{const G=[
       ["",["today"]],
-      ["1. Ear & Sounds",["ear","sounds","engsounds","pronunciation","speaking-coach"]],
+      ["1. Ear & Sounds",["ear","sounds","engsounds","pronunciation"]],
       ["2. Rhythm & Linking",["linking","stress"]],
       ["3. Real Speech & Reading",["reading","scenes","work","families"]],
-      ["4. Practice & Review",["voice","review"]]
+      ["4. Practice & Review",["voice","speaking-coach","review"]]
     ];const map=Object.fromEntries(NAV);
     return `<div class="subnav">${G.map(([lbl,ids])=>(lbl?`<div class="nav-grp">${lbl}</div>`:"")+ids.filter(id=>map[id]).map(id=>`<button data-k="${id}" class="${id===cur?"on":""}">${map[id]}</button>`).join("")).join("")}</div>`})();
   $("nav").innerHTML=`<div class="modebar"><button data-mode="adults" class="${MODE==="adults"&&cur!=="settings"?"on":""}">👩 Adults</button><button data-mode="kids" class="${MODE==="kids"&&cur!=="settings"?"on":""}">🧒 Kids</button><button data-k="settings" class="${cur==="settings"?"on":""}">⚙️</button></div>`+subHTML;
