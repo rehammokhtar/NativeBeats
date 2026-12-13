@@ -1160,7 +1160,7 @@ function renderAdultSubnav(current){
 }
 let cur="today";
 let MODE="adults";try{MODE=localStorage.getItem("soundnative_mode")||"adults"}catch(e){}
-function go(k){cur=k;hush();document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));
+function go(k){cur=k;const activeNavGroup=ADULT_NAV_GROUPS.find(g=>g.items.includes(k));if(activeNavGroup)navExpandedGroup=activeNavGroup.id;hush();document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));
   if(k==="kids")MODE="kids";else if(k!=="settings")MODE="adults";try{localStorage.setItem("soundnative_mode",MODE)}catch(e){}
   document.body.classList.toggle("kids-mode",MODE==="kids");
   if($("kidsBnav")&&MODE==="kids"){
