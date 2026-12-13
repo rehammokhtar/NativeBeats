@@ -95,6 +95,7 @@ async function sendAnswer() {
   if (!text || busy) return;
   if (!root.querySelector("#sp-adult").checked) { status.textContent = "Please confirm the adult-only notice before starting."; return; }
   messages.push({ role: "user", content: text });
+  if (messages.length > 12) messages = messages.slice(-12);
   addBubble("user", text); answer.value = ""; busy = true;
   sendButton.disabled = true; micButton.disabled = true; status.textContent = "Your coach is thinking…";
   try {
@@ -110,7 +111,7 @@ async function sendAnswer() {
     messages.push({ role: "assistant", content: coachText });
     if (messages.length > 12) messages = messages.slice(-12);
     addBubble("assistant", coachText); renderFeedback(data);
-    speak(data.next_question || data.corrected_sentence || data.encouragement);
+    speak([data.corrected_sentence, data.next_question].filter(Boolean).join(". ") || data.encouragement);
     status.textContent = "Correction ready. Listen, repeat, then answer the next question.";
   } catch (error) {
     messages.pop(); status.textContent = error.message || "Something went wrong. Please try again."; answer.value = text;
