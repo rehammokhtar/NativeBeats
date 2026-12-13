@@ -95,6 +95,20 @@ const phonemeHelp = {
   "/uː/ or /u/": ["Close back rounded vowel", "Round the lips gently and keep the vowel steady. The exact quality differs by accent and speaker.", "دوّري الشفايف برفق وحافظي على الحركة ثابتة."]
 };
 
+const soundLabels = {
+  "/θ/": "TH · think",
+  "/ð/": "TH · this",
+  "/ɪ/": "short I · ship",
+  "/ŋ/": "NG · sing",
+  "/k/": "K · cat",
+  "/s/": "S · sun",
+  "/r/ or /ɹ/": "English R · red",
+  "/aɪ/": "I vowel · my",
+  "/t/": "T · tea",
+  "/d/": "D · day",
+  "/uː/ or /u/": "OO vowel · food"
+};
+
 let accent = "ssbe";
 let selectedWord = "think";
 let selectedSound = "/θ/";
@@ -167,13 +181,13 @@ root.innerHTML = `
     <h3 style="margin-top:0">2. Connected speech & sentence stress</h3>
     <p><b>Sentence:</b> I think this is the right thing to do.</p>
     <div class="ps-reading" aria-label="Sentence marked for pronunciation">
-      I <span class="ps-main">ˈTHINK</span> this<span class="ps-link">‿</span>is the
-      <span class="ps-main">ˈRIGHT</span> <span class="ps-main">ˈTHING</span>
-      <span class="ps-weak">tə</span> <span class="ps-main">ˈDO</span>.
+      I <span class="ps-main">THINK</span> this<span class="ps-link"> → </span>is the
+      <span class="ps-main">RIGHT</span> <span class="ps-main">THING</span>
+      <span class="ps-weak">to</span> <span class="ps-main">DO</span>.
       <small>Read the blue words with a stronger beat. Join “this” to “is”. Keep “to” short and light.</small>
     </div>
     <div class="ps-legend" style="margin-top:10px">
-      <span><i class="ps-dot" style="background:#1769aa"></i> Main stress (ˈ)</span>
+      <span><i class="ps-dot" style="background:#1769aa"></i> Main stress</span>
       <span><i class="ps-dot" style="background:#20a58d"></i> Linking (‿)</span>
       <span><i class="ps-dot" style="background:#9aa3af"></i> Weak form</span>
     </div>
@@ -181,7 +195,7 @@ root.innerHTML = `
     <div class="ps-reading" style="font-size:20px;font-weight:750;letter-spacing:.02em">I <span class="ps-main">THINK</span> this <span class="ps-link">iz</span> thuh <span class="ps-main">RIGHT THING</span> tuh <span class="ps-main">DO</span>.</div>
     <p class="hint" style="margin-top:6px">“iz”, “thuh” and “tuh” are simple reading hints for the reduced words—not new spellings to memorize. For both accents, pronounce the first sound in THINK and THING with your tongue lightly between your teeth. In THIS, use the same tongue position but turn your voice on.</p>
     <div class="ps-controls"><button id="ps-chunk-play">▶ Hear connected sentence</button><button class="alt" id="ps-chunk-slow">🐢 Hear slowly</button></div>
-    <div class="ps-note">Blue = stronger beat. The linking mark shows a smooth connection, not an extra sound. These are teaching cues, not measured stress results.</div>
+    <div class="ps-note">Blue = stronger beat. The arrow shows where to link the words smoothly; do not add an extra sound. These are teaching cues, not measured stress results.</div>
   </div>
   <div class="ps-note">Word playback uses your device's English text-to-speech voice. Isolated phoneme audio opens in an external phonetics reference; it is not simulated by reading example words. No learner audio is uploaded or saved by this demo.</div>
 `;
@@ -249,10 +263,10 @@ function renderWordCard() {
   card.innerHTML = `
     <div class="hint" style="margin:0">Selected word · Guided learning</div>
     <h3 style="font-size:28px;margin:4px 0">${escapeHTML(lesson.word)}</h3>
-    <div class="ps-ipa">${escapeHTML(ipa)}</div>
+    <details style="margin:6px 0"><summary class="hint" style="cursor:pointer">Show phonetic symbols (optional)</summary><div class="ps-ipa">${escapeHTML(ipa)}</div></details>
     <div class="hint" style="margin:4px 0">Tap a sound to open its explanation. Use the separate buttons below for example words or an isolated-sound reference.</div>
     <div class="ps-sounds">${lesson.sounds.map(sound =>
-      `<button class="ps-sound" data-sound="${escapeHTML(sound)}" aria-pressed="${sound===selectedSound}">${escapeHTML(sound)}</button>`
+      `<button class="ps-sound" data-sound="${escapeHTML(sound)}" aria-pressed="${sound===selectedSound}">${escapeHTML(soundLabels[sound] || sound)}</button>`
     ).join("")}</div>
     <div class="ps-card" style="margin-top:8px;background:var(--bg)">
       <b>${escapeHTML(selectedSound)}</b> · ${escapeHTML(help[0])}
