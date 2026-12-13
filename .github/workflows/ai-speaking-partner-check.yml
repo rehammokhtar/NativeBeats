@@ -1,0 +1,50 @@
+name: AI Speaking Partner checks
+
+on:
+  pull_request:
+    branches: [main, feature/tap-to-learn-pronunciation]
+    paths:
+      - "index.html"
+      - "server.js"
+      - "ai-speaking-partner.js"
+      - ".github/workflows/ai-speaking-partner-check.yml"
+  push:
+    branches: [feature/ai-speaking-partner]
+    paths:
+      - "index.html"
+      - "server.js"
+      - "ai-speaking-partner.js"
+      - ".github/workflows/ai-speaking-partner-check.yml"
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check ai-speaking-partner.js
+      - name: Verify app integration
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const js = fs.readFileSync('ai-speaking-partner.js', 'utf8');
+          const server = fs.readFileSync('server.js', 'utf8');
+          const checks = [
+            ['AI coach navigation', html.includes('speaking-coach')],
+            ['AI coach panel', html.includes('id="p-speaking-coach"')],
+            ['AI coach module', html.includes('src="ai-speaking-partner.js"')],
+            ['microphone and typed fallback', js.includes('SpeechRecognition') && js.includes('textarea')],
+            ['adult-only confirmation', js.includes('I confirm I am 18 or older')],
+            ['server-side endpoint', server.includes('/api/speaking-coach')],
+            ['server-side API key', server.includes('process.env.OPENAI_API_KEY')],
+            ['no client-side API key', !js.includes('OPENAI_API_KEY')]
+          ];
+          for (const [name, ok] of checks) console.log((ok ? 'PASS' : 'FAIL') + ': ' + name);
+          if (checks.some(([, ok]) => !ok)) process.exit(1);
+          NODE
