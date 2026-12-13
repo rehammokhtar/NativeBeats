@@ -9,7 +9,7 @@
  * phoneme targets have been generated and independently checked.
  */
 
-const DEFAULT_ASSET_BASE = "/vendor/pronunciada/";
+const DEFAULT_ASSET_BASE = "./vendor/pronunciada/";
 const MODEL_PATH = "en/model.onnx";
 const BUNDLE_PATH = "en/pronunciada-en.bin";
 const CACHE_NAME = "nativebeats-pronunciada-v1";
@@ -62,7 +62,8 @@ export async function decodeAudioBlobToMono16k(blob) {
     throw new TypeError("Choose or record a non-empty audio clip.");
   }
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass || !window.OfflineAudioContext) {
+  const OfflineAudioContextClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AudioContextClass || !OfflineAudioContextClass) {
     throw new Error("This browser does not support the required local audio processing.");
   }
 
@@ -79,7 +80,7 @@ export async function decodeAudioBlobToMono16k(blob) {
   }
 
   const frames = Math.ceil(decoded.duration * SAMPLE_RATE);
-  const offline = new OfflineAudioContext(1, frames, SAMPLE_RATE);
+  const offline = new OfflineAudioContextClass(1, frames, SAMPLE_RATE);
   const source = offline.createBufferSource();
   source.buffer = decoded;
   source.connect(offline.destination);
