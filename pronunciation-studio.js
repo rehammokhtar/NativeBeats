@@ -263,7 +263,7 @@ function articulationVisual(sound) {
   const dental = sound === "/θ/" || sound === "/ð/";
   const velar = sound === "/ŋ/" || sound === "/k/";
   const alveolar = ["/s/", "/t/", "/d/"].includes(sound);
-  const marker = dental ? [78,104] : velar ? [178,135] : alveolar ? [105,113] : [128,139];
+  const marker = dental ? [78,86] : velar ? [166,91] : alveolar ? [104,98] : [128,106];
   return `
     <div class="ps-visual" role="img" aria-label="Simplified side-view mouth schematic. ${escapeHTML(place)}. ${escapeHTML(action)}">
       <svg viewBox="0 0 250 150" aria-hidden="true">
