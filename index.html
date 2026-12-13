@@ -299,6 +299,14 @@ body.show-ar .ar-peek{display:none}
     </header>
     <main class="band"><div class="wrap">
 
+
+<section class="panel" id="p-diagnostic">
+  <h2>🎯 Egyptian Pronunciation Diagnostic</h2>
+  <p class="hint">A first baseline for your listening and speaking practice. This is a learning screen, not a certified pronunciation score.</p>
+  <p class="ar">اختبار مبدئي يساعدنا نحدد نبدأ منين في السماع والنطق. مش درجة معتمدة للحكم على نطقك.</p>
+  <div id="nbDiagApp"></div>
+</section>
+
 <section class="panel" id="p-today">
   <h2>Today's practice</h2>
   <p class="hint">About 15 minutes. Do them in order: ears first, then mouth.</p>
@@ -874,7 +882,7 @@ const SCENES=[
  ["The Office","Jim and Dwight","Fast casual English and jokes","The Office Jim Dwight funniest scenes","جيم ودوايت: إنجليزي سريع وهزار"],
  ["The Office","Michael Scott's speeches","Speaking in front of people","The Office Michael Scott speech","خطب مايكل: الكلام قدام ناس"]
 ];
-const NAV=[["today","Today"],["kids","🧒 Kids"],["sounds","Sounds"],["engsounds","🔤 English Sounds"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
+const NAV=[["today","Today"],["diagnostic","🎯 Diagnostic"],["kids","🧒 Kids"],["sounds","Sounds"],["engsounds","🔤 English Sounds"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
 const KIND={sounds:SOUNDS,linking:LINKS,stress:STRESS};
 
 /* ================= STATE ================= */
@@ -1143,14 +1151,14 @@ function go(k){cur=k;hush();document.querySelectorAll(".panel").forEach(p=>p.cla
     ?`<div class="subnav">${kidsNav.map(([id,lbl])=>`<button data-knav="${id}" class="${(window._kTab||"home")===id?"on":""}">${lbl}</button>`).join("")}</div>`
     :(()=>{const G=[
       ["",["today"]],
-      ["1. Ear & Sounds",["ear","sounds","engsounds"]],
+      ["1. Start here",["diagnostic"]],["2. Ear & Sounds",["ear","sounds","engsounds"]],
       ["2. Rhythm & Linking",["linking","stress"]],
       ["3. Real Speech & Reading",["reading","scenes","work","families"]],
       ["4. Practice & Review",["voice","review"]]
     ];const map=Object.fromEntries(NAV);
     return `<div class="subnav">${G.map(([lbl,ids])=>(lbl?`<div class="nav-grp">${lbl}</div>`:"")+ids.filter(id=>map[id]).map(id=>`<button data-k="${id}" class="${id===cur?"on":""}">${map[id]}</button>`).join("")).join("")}</div>`})();
   $("nav").innerHTML=`<div class="modebar"><button data-mode="adults" class="${MODE==="adults"&&cur!=="settings"?"on":""}">👩 Adults</button><button data-mode="kids" class="${MODE==="kids"&&cur!=="settings"?"on":""}">🧒 Kids</button><button data-k="settings" class="${cur==="settings"?"on":""}">⚙️</button></div>`+subHTML;
-  if(k==="today")renderToday();if(k==="engsounds")renderEngSounds();if(KIND[k]&&$(k+"-lesson").hidden)renderList(k);if(k==="review")renderReview();if(k==="kids")renderKids();if(k==="work")renderWork();setTimeout(attachArPeeks,60)}
+  if(k==="today")renderToday();if(k==="diagnostic")renderDiagnostic();if(k==="engsounds")renderEngSounds();if(KIND[k]&&$(k+"-lesson").hidden)renderList(k);if(k==="review")renderReview();if(k==="kids")renderKids();if(k==="work")renderWork();setTimeout(attachArPeeks,60)}
 $("nav").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   document.body.classList.remove("sb-open");
@@ -3918,6 +3926,143 @@ function kReport(box){const k=kid(),days=Object.keys(k.days||{}),wk=Object.entri
     </ul>
   </div>`;
   kDone("report")}
+
+
+/* ================= EGYPTIAN LEARNER BASELINE DIAGNOSTIC ================= */
+function renderDiagnostic(){
+  const root=$("nbDiagApp"); if(!root)return;
+  const items=[
+    {group:"/p/ vs /b/",word:"pear",opts:["pear","bear"],why:"Voicing and the small puff of air"},
+    {group:"/f/ vs /v/",word:"van",opts:["fan","van"],why:"Voiceless and voiced lip-to-teeth sounds"},
+    {group:"/θ/ vs /ð/",word:"think",opts:["think","this"],why:"The two English TH sounds"},
+    {group:"Short /ɪ/ vs long /iː/",word:"sheep",opts:["ship","sheep"],why:"A vowel contrast that changes meaning"},
+    {group:"Vowel contrast",word:"bed",opts:["bed","bad"],why:"Hearing the difference between English vowel sounds"},
+    {group:"Consonant clusters",word:"street",opts:["street","seat"],why:"Hearing consonant sequences at the start of a word"}
+  ];
+  const speakItems=["pear","bear","fan","van","think","this","ship","sheep","street","strong"];
+  let profile={name:"",age:"adult",accent:"en-US",supervised:false};
+  let stage=0,qi=0,answers=[],selfRatings={},media=null,stream=null,clipUrl=null,recording=false;
+  const escH=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const sayWord=w=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang=profile.accent;u.rate=.78;speechSynthesis.speak(u)}catch(e){toast("Audio playback is unavailable in this browser.")}};
+  const cleanUp=()=>{if(media&&media.state==="recording")try{media.stop()}catch(e){};if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(clipUrl){URL.revokeObjectURL(clipUrl);clipUrl=null}recording=false};
+  const shell=(html)=>{root.innerHTML=html};
+  const profileView=()=>shell(`
+    <div class="card">
+      <h3>1. Set up your learner profile</h3>
+      <label for="nbDiagName">Learner name (optional)</label><input class="t" id="nbDiagName" maxlength="30" placeholder="First name or nickname">
+      <label for="nbDiagAge">Age group</label>
+      <select class="t" id="nbDiagAge">
+        <option value="child-6-8">Child · 6–8</option><option value="child-9-12">Child · 9–12</option>
+        <option value="teen">Teen · 13–17</option><option value="adult" selected>Adult · 18+</option>
+      </select>
+      <label for="nbDiagAccent">Reference pronunciation model</label>
+      <select class="t" id="nbDiagAccent"><option value="en-US">American English</option><option value="en-GB">British English</option></select>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="nbDiagSupervised" style="width:20px;height:20px"> <span>For a child: a parent or responsible adult is supervising this activity.</span></label>
+      <p class="note">The selected accent is used consistently for the reference audio. A child's activity should be adult-supervised. No audio is uploaded or saved by this diagnostic.</p>
+      <button class="b sun" id="nbDiagStart">Start baseline →</button>
+    </div>`);
+  const listenView=()=>{
+    const it=items[qi];
+    shell(`
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-top:0"><b>2. Listening discrimination</b><span class="hint">${qi+1} of ${items.length}</span></div>
+        <div class="kprog"><i style="width:${(qi/items.length)*100}%"></i></div>
+        <p class="hint">Listen to the word, then choose exactly what you heard.</p>
+        <div style="text-align:center;padding:18px 0">
+          <div style="font-size:48px">🎧</div>
+          <button class="b sun" id="nbDiagHear">▶ Play word</button>
+          <p class="note">${escH(it.group)} · ${escH(it.why)}</p>
+        </div>
+        <div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          ${it.opts.map((o,i)=>`<button type="button" data-nb-answer="${i}" style="text-align:center;font-size:21px">${escH(o)}</button>`).join("")}
+        </div>
+        <p class="note">You can replay the reference audio before answering.</p>
+      </div>`);
+    $("nbDiagHear").onclick=()=>sayWord(it.word);
+    root.querySelectorAll("[data-nb-answer]").forEach(b=>b.onclick=()=>{
+      const chosen=+b.dataset.nbAnswer;answers[qi]={group:it.group,word:it.word,chosen:it.opts[chosen],correct:it.opts[chosen]===it.word};
+      qi++;if(qi<items.length)listenView();else speakView();
+    });
+    sayWord(it.word);
+  };
+  let si=0;
+  const speakView=()=>{
+    const word=speakItems[si];
+    shell(`
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-top:0"><b>3. Speaking practice</b><span class="hint">${si+1} of ${speakItems.length}</span></div>
+        <div class="kprog"><i style="width:${(si/speakItems.length)*100}%"></i></div>
+        <p class="hint">Listen to the reference, then record yourself saying the same word. Play your recording back and reflect.</p>
+        <div style="text-align:center;padding:16px 0">
+          <div style="font-size:42px;font-weight:700;color:var(--blue)">${escH(word)}</div>
+          <button class="b alt" id="nbDiagRef">🔊 Hear reference</button>
+        </div>
+        <div class="row">
+          <button class="b rec" id="nbDiagRecord">● Record</button>
+          <button class="b alt" id="nbDiagPlay" disabled>▶ Play my recording</button>
+        </div>
+        <p id="nbDiagRecordStatus" class="note" aria-live="polite">Your recording stays in this browser session only.</p>
+        <div class="row" style="margin-top:14px">
+          <button class="b alt sm" data-nb-rate="easy">Felt comfortable</button>
+          <button class="b alt sm" data-nb-rate="practice">Needs more practice</button>
+        </div>
+      </div>`);
+    $("nbDiagRef").onclick=()=>sayWord(word);
+    $("nbDiagRecord").onclick=async()=>{
+      if(recording&&media&&media.state==="recording"){media.stop();return}
+      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("nbDiagRecordStatus").textContent="Recording is not supported here. You can still complete the listening diagnostic.";return}
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        const chunks=[];media=new MediaRecorder(stream);recording=true;
+        media.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+        media.onstop=()=>{
+          stream.getTracks().forEach(t=>t.stop());stream=null;recording=false;
+          const blob=new Blob(chunks,{type:media.mimeType||"audio/webm"});
+          if(clipUrl)URL.revokeObjectURL(clipUrl);clipUrl=URL.createObjectURL(blob);
+          $("nbDiagRecordStatus").textContent="Recording ready. Play it back and choose how it felt.";
+          $("nbDiagPlay").disabled=false;$("nbDiagRecord").textContent="● Record again";
+        };
+        media.start();$("nbDiagRecord").textContent="■ Stop recording";$("nbDiagRecordStatus").textContent="Recording…";
+      }catch(e){$("nbDiagRecordStatus").textContent="Microphone permission was not granted. You can continue without recording."}
+    };
+    $("nbDiagPlay").onclick=()=>{if(clipUrl)new Audio(clipUrl).play().catch(()=>{})};
+    root.querySelectorAll("[data-nb-rate]").forEach(b=>b.onclick=()=>{
+      selfRatings[word]=b.dataset.nbRate;cleanUp();si++;
+      if(si<speakItems.length)speakView();else resultsView();
+    });
+    $("nbDiagRef").focus?.();
+  };
+  const resultsView=()=>{
+    cleanUp();
+    const correct=answers.filter(a=>a.correct).length;
+    const missed=[...new Set(answers.filter(a=>!a.correct).map(a=>a.group))];
+    const needs=Object.entries(selfRatings).filter(([,v])=>v==="practice").map(([w])=>w);
+    const report={date:new Date().toISOString(),name:profile.name,age:profile.age,accent:profile.accent,listeningCorrect:correct,listeningTotal:items.length,listeningAreas:missed,selfPracticeWords:needs};
+    try{localStorage.setItem("nativebeats_diagnostic_latest",JSON.stringify(report))}catch(e){}
+    shell(`
+      <div class="card">
+        <h3>4. Your starting point</h3>
+        <div class="stats">
+          <div class="stat"><b>${correct}/${items.length}</b><span>Listening answers correct</span></div>
+          <div class="stat"><b>${needs.length}</b><span>Words you marked for practice</span></div>
+        </div>
+        <h3>Listening areas to practise</h3>
+        ${missed.length?missed.map(x=>`<p>• <b>${escH(x)}</b></p>`).join(""):"<p>Your answers were correct in this short listening set. Try a more advanced listening level next.</p>"}
+        <h3>Speaking practice reminders</h3>
+        ${needs.length?'<p>'+needs.map(escH).join(", ")+'</p>':"<p>You marked all practice words as comfortable. Keep building consistency with short daily practice.</p>"}
+        <div class="card why"><b>Important about this result</b><p>This is a short listening screen plus your own reflection on recordings. It does not score phoneme accuracy, accent, or intelligibility. A validated speech assessment engine is needed for that.</p></div>
+        <p class="note">Your summary is saved on this device only. Audio clips are not saved. For children, keep a parent or responsible adult involved.</p>
+        <button class="b sun" id="nbDiagAgain">Start again</button>
+      </div>`);
+    $("nbDiagAgain").onclick=()=>{stage=0;qi=0;si=0;answers=[];selfRatings={};profileView()};
+  };
+  root.onclick=e=>{if(e.target.id==="nbDiagStart"){
+    profile.name=$("nbDiagName").value.trim();profile.age=$("nbDiagAge").value;profile.accent=$("nbDiagAccent").value;profile.supervised=$("nbDiagSupervised").checked;
+    if(profile.age.startsWith("child")&&!profile.supervised){toast("Please have a parent or responsible adult supervise this activity.");return}
+    stage=1;listenView();
+  }};
+  profileView();
+}
 
 /* ================= BOOT ================= */
 applyLang();renderHead();loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
