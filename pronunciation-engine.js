@@ -17,7 +17,6 @@ const SAMPLE_RATE = 16000;
 const MAX_SECONDS = 30;
 
 let runtimePromise = null;
-let wrapperPromise = null;
 
 export function validatePronunciadaTarget(target) {
   if (!target || typeof target !== "object") throw new TypeError("A pronunciation target is required.");
@@ -158,6 +157,7 @@ async function loadRuntime(baseUrl, onProgress) {
     }
 
     if (window.Module?.calledRun) return window.Module;
+    let timeout;
     const ready = new Promise((resolve, reject) => {
       const previous = window.Module || {};
       window.Module = {
@@ -172,9 +172,9 @@ async function loadRuntime(baseUrl, onProgress) {
           reject(new Error(`Pronunciada WebAssembly failed to initialize: ${reason || "unknown error"}`));
         }
       };
-      const timeout = setTimeout(() => reject(new Error("Pronunciada WebAssembly initialization timed out.")), 60000);
-      ready.finally?.(() => clearTimeout(timeout));
+      timeout = setTimeout(() => reject(new Error("Pronunciada WebAssembly initialization timed out.")), 60000);
     });
+    ready.finally(() => clearTimeout(timeout)).catch(() => {});
     await loadScriptOnce(wasmUrl, "wasm-runtime");
     const module = await ready;
     onProgress?.({ phase: "runtime-ready" });
