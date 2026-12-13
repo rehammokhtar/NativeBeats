@@ -140,7 +140,10 @@ style.textContent = `
 #pronunciation-studio .ps-select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 #pronunciation-studio .ps-articulation{margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
 #pronunciation-studio .ps-articulation ol{padding-left:22px;margin:8px 0}
-#pronunciation-studio .ps-resource{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;color:var(--blue);text-decoration:none;background:var(--card);font-weight:700}
+#pronunciation-studio .ps-visual{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,1.1fr);gap:12px;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+#pronunciation-studio .ps-visual svg{width:100%;max-width:250px;color:var(--muted)}
+#pronunciation-studio .ps-visual p{margin:4px 0}
+@media(max-width:430px){#pronunciation-studio .ps-visual{grid-template-columns:1fr}}
 #pronunciation-studio .ps-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 #pronunciation-studio .ps-legend span{display:inline-flex;align-items:center;gap:5px}
 #pronunciation-studio .ps-dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:#e98b91}
@@ -197,7 +200,7 @@ root.innerHTML = `
     <div class="ps-controls"><button id="ps-chunk-play">▶ Hear connected sentence</button><button class="alt" id="ps-chunk-slow">🐢 Hear slowly</button></div>
     <div class="ps-note">Blue = stronger beat. The arrow shows where to link the words smoothly; do not add an extra sound. These are teaching cues, not measured stress results.</div>
   </div>
-  <div class="ps-note">Word playback uses your device's English text-to-speech voice. Isolated phoneme audio opens in an external phonetics reference; it is not simulated by reading example words. No learner audio is uploaded or saved by this demo.</div>
+  <div class="ps-note">Word and sound-example playback use your device's English text-to-speech voice. The sound button plays real words containing the selected sound; it does not claim to produce a studio-recorded isolated phoneme. No learner audio is uploaded or saved by this demo.</div>
 `;
 
 function chooseVoice() {
@@ -238,10 +241,46 @@ function speakSoundExamples(sound) {
   speakSequence(examples, 0.78);
 }
 
-function openIsolatedSoundReference() {
-  window.open("https://ipahelp.languagetechnology.org/", "_blank", "noopener,noreferrer");
+function articulationGuide(sound) {
+  const guides = {
+    "/θ/": ["Dental · tongue tip between the teeth", "Let air pass; keep the voice off."],
+    "/ð/": ["Dental · tongue tip between the teeth", "Let air pass and turn the voice on."],
+    "/s/": ["Alveolar · tongue close behind the ridge", "Make a narrow channel for the air."],
+    "/t/": ["Alveolar · tongue touches the ridge", "Build pressure, then release it."],
+    "/d/": ["Alveolar · tongue touches the ridge", "Release with vocal-fold vibration."],
+    "/ŋ/": ["Velar · back of tongue raised", "Close at the soft palate; let air resonate through the nose."],
+    "/k/": ["Velar · back of tongue raised", "Build pressure, then release it without voicing."],
+    "/r/ or /ɹ/": ["English R · tongue does not tap the roof", "Keep the sound smooth; the exact tongue shape varies."],
+    "/ɪ/": ["Vowel · relaxed front tongue position", "Keep the jaw relaxed and the vowel short."],
+    "/aɪ/": ["Vowel glide · open to near-close", "Move smoothly between the two vowel qualities."],
+    "/uː/ or /u/": ["Vowel · back tongue and rounded lips", "Round the lips gently and keep the vowel steady."]
+  };
+  return guides[sound] || ["Articulation guide", "Use the written cue and listen to the example words."];
 }
 
+function articulationVisual(sound) {
+  const [place, action] = articulationGuide(sound);
+  const dental = sound === "/θ/" || sound === "/ð/";
+  const velar = sound === "/ŋ/" || sound === "/k/";
+  const alveolar = ["/s/", "/t/", "/d/"].includes(sound);
+  const marker = dental ? [78,104] : velar ? [178,135] : alveolar ? [105,113] : [128,139];
+  return `
+    <div class="ps-visual" role="img" aria-label="Simplified side-view mouth schematic. ${escapeHTML(place)}. ${escapeHTML(action)}">
+      <svg viewBox="0 0 250 150" aria-hidden="true">
+        <path d="M18 28 Q95 2 192 32 Q226 47 229 77" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        <path d="M28 30 L28 70 L55 70 L55 52 L76 52 L76 70 L94 70" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M94 70 Q130 73 166 65 Q199 58 222 75" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M35 112 Q80 90 126 105 Q157 114 185 95" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M35 112 Q75 80 105 98 Q129 110 150 107" fill="none" stroke="#d97757" stroke-width="9" stroke-linecap="round"/>
+        <path d="M35 112 Q75 80 105 98 Q129 110 150 107" fill="none" stroke="#d97757" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="${marker[0]}" cy="${marker[1]}" r="8" fill="#ffd23f" stroke="#10142e" stroke-width="2"/>
+        <path d="M${marker[0]} ${marker[1]} L${Math.min(marker[0]+28,218)} ${Math.max(marker[1]-26,14)}" stroke="#1d3bdb" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+        <text x="14" y="143" font-size="10" fill="currentColor">Tongue</text>
+        <text x="155" y="20" font-size="10" fill="currentColor">Palate</text>
+      </svg>
+      <div><b>${escapeHTML(place)}</b><p class="ps-note">${escapeHTML(action)}</p></div>
+    </div>`;
+}
 function renderSentence() {
   const tokens = [
     ["I","weak"],["think","strong"],["this","weak"],["is","weak"],["the","weak"],
@@ -264,7 +303,7 @@ function renderWordCard() {
     <div class="hint" style="margin:0">Selected word · Guided learning</div>
     <h3 style="font-size:28px;margin:4px 0">${escapeHTML(lesson.word)}</h3>
     <details style="margin:6px 0"><summary class="hint" style="cursor:pointer">Show phonetic symbols (optional)</summary><div class="ps-ipa">${escapeHTML(ipa)}</div></details>
-    <div class="hint" style="margin:4px 0">Tap a sound to open its explanation. Use the separate buttons below for example words or an isolated-sound reference.</div>
+    <div class="hint" style="margin:4px 0">Tap any sound to hear real example words immediately and see how to form it. The examples are listening models, not a synthetic isolated phoneme recording.</div>
     <div class="ps-sounds">${lesson.sounds.map(sound =>
       `<button class="ps-sound" data-sound="${escapeHTML(sound)}" aria-pressed="${sound===selectedSound}">${escapeHTML(soundLabels[sound] || sound)}</button>`
     ).join("")}</div>
@@ -275,9 +314,8 @@ function renderWordCard() {
       <div class="ps-articulation">
         <b>How to make this sound</b>
         <ol><li>${escapeHTML(help[1])}</li><li>Say the example word slowly, then repeat it at normal speed.</li></ol>
-        <a class="ps-resource" href="https://ipahelp.languagetechnology.org/" target="_blank" rel="noopener noreferrer">Listen to the isolated sound ↗</a>
-        <a class="ps-resource" href="https://www.seeingspeech.ac.uk/" target="_blank" rel="noopener noreferrer">See real tongue and mouth movement ↗</a>
-        <div class="ps-note">These external phonetics resources provide recorded sound and research-based articulatory visuals. The unclear homemade drawing has been removed.</div>
+        ${articulationVisual(selectedSound)}
+        <div class="ps-note">Simplified learning schematic—not an anatomical or exact-to-scale diagram. It explains the general place and movement for the selected sound; it does not assess your own mouth position.</div>
       </div>
     </div>
     <div class="ps-card" style="margin-top:8px;background:var(--bg)">
@@ -287,7 +325,6 @@ function renderWordCard() {
     </div>
     <div class="ps-controls">
       <button id="ps-sound-play">🔊 Hear example words</button>
-      <button class="alt" id="ps-isolated-play">🎧 Isolated sound ↗</button>
       <button id="ps-word-play">▶ Hear word</button>
       <button class="alt" id="ps-word-slow">🐢 Slow word</button>
       <button class="alt" id="ps-pair-play">⇄ Hear contrast</button>
@@ -298,9 +335,10 @@ function renderWordCard() {
   card.querySelectorAll("[data-sound]").forEach(button => button.addEventListener("click", () => {
     selectedSound = button.dataset.sound;
     renderWordCard();
+    // The tap itself is the listening action: play real example words, never IPA text.
+    speakSoundExamples(selectedSound);
   }));
   card.querySelector("#ps-sound-play").onclick = () => speakSoundExamples(selectedSound);
-  card.querySelector("#ps-isolated-play").onclick = openIsolatedSoundReference;
   card.querySelector("#ps-word-play").onclick = () => speak(lesson.word, 0.92);
   card.querySelector("#ps-word-slow").onclick = () => speak(lesson.word, 0.52);
   card.querySelector("#ps-pair-play").onclick = () => speakSequence(contrastWords[selectedWord], 0.72);
