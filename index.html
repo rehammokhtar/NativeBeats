@@ -444,7 +444,21 @@ body.show-ar .ar-peek{display:none}
   </div>
 </section>
 
-<section class="panel" id="p-pronunciation">\n  <h2>🗣️ Pronunciation Studio</h2>\n  <p class="hint">Tap a word to learn its sounds, practise it, then bring it back into a natural sentence.</p>\n  <p class="ar">اضغطي على أي كلمة عشان تتعلمي أصواتها، وتتدربي عليها، وبعدين ترجعي تستخدميها في جملة طبيعية.</p>\n  <div id="pronunciation-studio"></div>\n</section>\n\n<section class="panel" id="p-voice">
+<section class="panel" id="p-pronunciation">
+  <h2>🗣️ Pronunciation Studio</h2>
+  <p class="hint">Tap a word to learn its sounds, practise it, then bring it back into a natural sentence.</p>
+  <p class="ar">اضغطي على أي كلمة عشان تتعلمي أصواتها، وتتدربي عليها، وبعدين ترجعي تستخدميها في جملة طبيعية.</p>
+  <div id="pronunciation-studio"></div>
+</section>
+
+<section class="panel" id="p-speaking-coach">
+  <h2>🎙️ AI Speaking Partner</h2>
+  <p class="hint">Have a spoken conversation, receive gentle corrections, and practise saying improved sentences aloud.</p>
+  <p class="ar">اتكلمي مع مدرب الذكاء الاصطناعي، وخدي تصحيح للجمل والتعبيرات، واسمعي الصياغة الأفضل وكرريها.</p>
+  <div id="ai-speaking-partner"></div>
+</section>
+
+<section class="panel" id="p-voice">
   <h2>Voice training</h2>
   <p class="hint">Your voice is a muscle. Warm up, breathe, and record yourself. Hearing your own voice is how pronunciation coaches train people.</p>
   <p class="ar">صوتك عضلة. سخّني، واتنفسي صح، وسجلي نفسك. إنك تسمعي صوتك هي الطريقة اللي مدربين النطق بيستخدموها.</p>
@@ -874,7 +888,7 @@ const SCENES=[
  ["The Office","Jim and Dwight","Fast casual English and jokes","The Office Jim Dwight funniest scenes","جيم ودوايت: إنجليزي سريع وهزار"],
  ["The Office","Michael Scott's speeches","Speaking in front of people","The Office Michael Scott speech","خطب مايكل: الكلام قدام ناس"]
 ];
-const NAV=[["today","Today"],["kids","🧒 Kids"],["sounds","Sounds"],["engsounds","🔤 English Sounds"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["pronunciation","🗣️ Pronunciation Studio"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
+const NAV=[["today","Today"],["kids","🧒 Kids"],["sounds","Sounds"],["engsounds","🔤 English Sounds"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["pronunciation","🗣️ Pronunciation Studio"],["speaking-coach","🎙️ AI Speaking Partner"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
 const KIND={sounds:SOUNDS,linking:LINKS,stress:STRESS};
 
 /* ================= STATE ================= */
@@ -1146,7 +1160,7 @@ function go(k){cur=k;hush();document.querySelectorAll(".panel").forEach(p=>p.cla
       ["1. Ear & Sounds",["ear","sounds","engsounds","pronunciation"]],
       ["2. Rhythm & Linking",["linking","stress"]],
       ["3. Real Speech & Reading",["reading","scenes","work","families"]],
-      ["4. Practice & Review",["voice","review"]]
+      ["4. Practice & Review",["voice","speaking-coach","review"]]
     ];const map=Object.fromEntries(NAV);
     return `<div class="subnav">${G.map(([lbl,ids])=>(lbl?`<div class="nav-grp">${lbl}</div>`:"")+ids.filter(id=>map[id]).map(id=>`<button data-k="${id}" class="${id===cur?"on":""}">${map[id]}</button>`).join("")).join("")}</div>`})();
   $("nav").innerHTML=`<div class="modebar"><button data-mode="adults" class="${MODE==="adults"&&cur!=="settings"?"on":""}">👩 Adults</button><button data-mode="kids" class="${MODE==="kids"&&cur!=="settings"?"on":""}">🧒 Kids</button><button data-k="settings" class="${cur==="settings"?"on":""}">⚙️</button></div>`+subHTML;
@@ -3926,5 +3940,6 @@ try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serv
 }
 </script>
 <script type="module" src="pronunciation-studio.js"></script>
+<script type="module" src="ai-speaking-partner.js"></script>
 </body>
 </html>

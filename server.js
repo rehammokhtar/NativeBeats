@@ -12,7 +12,9 @@ app.use((req, res, next) => {
   if (
     req.path === '/server.js' ||
     req.path === '/package.json' ||
-    req.path === '/package-lock.json'
+    req.path === '/package-lock.json' ||
+    req.path === '/.env' ||
+    req.path === '/.env.example'
   ) {
     return res.status(404).end();
   }

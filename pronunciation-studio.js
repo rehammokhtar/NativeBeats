@@ -140,7 +140,7 @@ style.textContent = `
 #pronunciation-studio .ps-select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 #pronunciation-studio .ps-articulation{margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
 #pronunciation-studio .ps-articulation ol{padding-left:22px;margin:8px 0}
-#pronunciation-studio .ps-resource{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;color:var(--blue);text-decoration:none;background:var(--card);font-weight:700}
+#pronunciation-studio .ps-resource{display:block;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 #pronunciation-studio .ps-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 #pronunciation-studio .ps-legend span{display:inline-flex;align-items:center;gap:5px}
 #pronunciation-studio .ps-dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:#e98b91}
@@ -197,7 +197,7 @@ root.innerHTML = `
     <div class="ps-controls"><button id="ps-chunk-play">▶ Hear connected sentence</button><button class="alt" id="ps-chunk-slow">🐢 Hear slowly</button></div>
     <div class="ps-note">Blue = stronger beat. The arrow shows where to link the words smoothly; do not add an extra sound. These are teaching cues, not measured stress results.</div>
   </div>
-  <div class="ps-note">Word playback uses your device's English text-to-speech voice. Isolated phoneme audio opens in an external phonetics reference; it is not simulated by reading example words. No learner audio is uploaded or saved by this demo.</div>
+  <div class="ps-note">All lessons, explanations and practice controls stay inside NativeBeats. Word playback uses your device's built-in English text-to-speech voice. This prototype does not yet include a separate recorded audio clip for every isolated phoneme.</div>
 `;
 
 function chooseVoice() {
@@ -239,7 +239,8 @@ function speakSoundExamples(sound) {
 }
 
 function openIsolatedSoundReference() {
-  window.open("https://ipahelp.languagetechnology.org/", "_blank", "noopener,noreferrer");
+  const note = document.querySelector("#ps-word-card [data-inapp-sound-note]");
+  if (note) note.textContent = "Isolated phoneme recordings are not available in this build yet. Use the example-word audio and articulation steps above; dedicated sound recordings will be added directly inside NativeBeats.";
 }
 
 function renderSentence() {
@@ -275,9 +276,9 @@ function renderWordCard() {
       <div class="ps-articulation">
         <b>How to make this sound</b>
         <ol><li>${escapeHTML(help[1])}</li><li>Say the example word slowly, then repeat it at normal speed.</li></ol>
-        <a class="ps-resource" href="https://ipahelp.languagetechnology.org/" target="_blank" rel="noopener noreferrer">Listen to the isolated sound ↗</a>
-        <a class="ps-resource" href="https://www.seeingspeech.ac.uk/" target="_blank" rel="noopener noreferrer">See real tongue and mouth movement ↗</a>
-        <div class="ps-note">These external phonetics resources provide recorded sound and research-based articulatory visuals. The unclear homemade drawing has been removed.</div>
+        <div class="ps-resource">Sound recording: planned as an in-app audio lesson. For now, use the example-word audio below.</div>
+        <div class="ps-resource">Mouth position: follow the step-by-step articulation guidance above. An in-app visual guide will be added after it is scientifically reviewed.</div>
+        <div class="ps-note" data-inapp-sound-note>Practice and explanations remain inside NativeBeats. Dedicated isolated-sound recordings and articulatory animations are not yet included.</div>
       </div>
     </div>
     <div class="ps-card" style="margin-top:8px;background:var(--bg)">
@@ -287,7 +288,7 @@ function renderWordCard() {
     </div>
     <div class="ps-controls">
       <button id="ps-sound-play">🔊 Hear example words</button>
-      <button class="alt" id="ps-isolated-play">🎧 Isolated sound ↗</button>
+      <button class="alt" id="ps-isolated-play">🎧 About isolated sound</button>
       <button id="ps-word-play">▶ Hear word</button>
       <button class="alt" id="ps-word-slow">🐢 Slow word</button>
       <button class="alt" id="ps-pair-play">⇄ Hear contrast</button>
