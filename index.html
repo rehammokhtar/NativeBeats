@@ -444,7 +444,7 @@ body.show-ar .ar-peek{display:none}
   </div>
 </section>
 
-<section class="panel" id="p-voice">
+<section class="panel" id="p-pronunciation">\n  <h2>🗣️ Pronunciation Studio</h2>\n  <p class="hint">Tap a word to learn its sounds, practise it, then bring it back into a natural sentence.</p>\n  <p class="ar">اضغطي على أي كلمة عشان تتعلمي أصواتها، وتتدربي عليها، وبعدين ترجعي تستخدميها في جملة طبيعية.</p>\n  <div id="pronunciation-studio"></div>\n</section>\n\n<section class="panel" id="p-voice">
   <h2>Voice training</h2>
   <p class="hint">Your voice is a muscle. Warm up, breathe, and record yourself. Hearing your own voice is how pronunciation coaches train people.</p>
   <p class="ar">صوتك عضلة. سخّني، واتنفسي صح، وسجلي نفسك. إنك تسمعي صوتك هي الطريقة اللي مدربين النطق بيستخدموها.</p>
@@ -874,7 +874,7 @@ const SCENES=[
  ["The Office","Jim and Dwight","Fast casual English and jokes","The Office Jim Dwight funniest scenes","جيم ودوايت: إنجليزي سريع وهزار"],
  ["The Office","Michael Scott's speeches","Speaking in front of people","The Office Michael Scott speech","خطب مايكل: الكلام قدام ناس"]
 ];
-const NAV=[["today","Today"],["kids","🧒 Kids"],["sounds","Sounds"],["engsounds","🔤 English Sounds"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
+const NAV=[["today","Today"],["kids","🧒 Kids"],["sounds","Sounds"],["engsounds","🔤 English Sounds"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["pronunciation","🗣️ Pronunciation Studio"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
 const KIND={sounds:SOUNDS,linking:LINKS,stress:STRESS};
 
 /* ================= STATE ================= */
@@ -1143,7 +1143,7 @@ function go(k){cur=k;hush();document.querySelectorAll(".panel").forEach(p=>p.cla
     ?`<div class="subnav">${kidsNav.map(([id,lbl])=>`<button data-knav="${id}" class="${(window._kTab||"home")===id?"on":""}">${lbl}</button>`).join("")}</div>`
     :(()=>{const G=[
       ["",["today"]],
-      ["1. Ear & Sounds",["ear","sounds","engsounds"]],
+      ["1. Ear & Sounds",["ear","sounds","engsounds","pronunciation"]],
       ["2. Rhythm & Linking",["linking","stress"]],
       ["3. Real Speech & Reading",["reading","scenes","work","families"]],
       ["4. Practice & Review",["voice","review"]]
@@ -3925,5 +3925,6 @@ renderAISet();renderRead();showWF();renderBase();go(MODE==="kids"?"kids":"today"
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")}catch(e){}
 }
 </script>
+<script type="module" src="pronunciation-studio.js"></script>
 </body>
 </html>
