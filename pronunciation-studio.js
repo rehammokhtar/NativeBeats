@@ -113,6 +113,68 @@ let accent = "ssbe";
 let selectedWord = "think";
 let selectedSound = "/θ/";
 let voices = [];
+const HISTORY_KEY = "nativebeats_pronunciation_history_v1";
+let practiceHistory = [];
+let reviewSounds = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
+  practiceHistory = Array.isArray(saved.events) ? saved.events : [];
+  reviewSounds = Array.isArray(saved.review) ? saved.review : [];
+} catch { /* Keep the studio usable if local storage is unavailable. */ }
+
+function savePracticeHistory() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify({ events: practiceHistory.slice(-100), review: reviewSounds })); }
+  catch { /* Private browsing or storage limits must not block practice. */ }
+}
+function logPractice(kind, sound = selectedSound, word = selectedWord) {
+  practiceHistory.push({ kind, sound, word, accent, at: new Date().toISOString() });
+  practiceHistory = practiceHistory.slice(-100);
+  savePracticeHistory();
+  renderPracticeHistory();
+}
+function toggleReviewSound() {
+  const exists = reviewSounds.some(item => item.sound === selectedSound);
+  if (exists) reviewSounds = reviewSounds.filter(item => item.sound !== selectedSound);
+  else reviewSounds.unshift({ sound: selectedSound, word: selectedWord, accent, addedAt: new Date().toISOString() });
+  savePracticeHistory();
+  renderWordCard();
+  renderPracticeHistory();
+}
+function renderPracticeHistory() {
+  const box = document.getElementById("ps-practice-history");
+  if (!box) return;
+  const recent = [...practiceHistory].reverse().slice(0, 8);
+  const dateLabel = value => {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  };
+  box.innerHTML = `
+    <div class="ps-card">
+      <h3 style="margin-top:0">My sound practice history</h3>
+      <p class="hint">Saved on this device only. Review sounds are the ones you choose to work on; they are not errors detected by an assessment engine.</p>
+      <div class="ps-words">${reviewSounds.length ? reviewSounds.map(item => `<button class="ps-word" type="button" data-review-sound="${escapeHTML(item.sound)}">${escapeHTML(item.sound)} · ${escapeHTML(item.word)}</button>`).join("") : '<span class="hint">No sounds marked for review yet.</span>'}</div>
+      <h4>Recent practice</h4>
+      ${recent.length ? `<ul class="ps-history-list">${recent.map(item => `<li><b>${escapeHTML(item.kind)}</b> · ${escapeHTML(item.word)} · ${escapeHTML(item.sound)} <span>${escapeHTML(dateLabel(item.at))}</span></li>`).join("")}</ul>` : '<p class="hint">Your practice activity will appear here.</p>'}
+      <button class="alt" id="ps-clear-history" type="button">Clear my practice history</button>
+    </div>`;
+  box.querySelectorAll("[data-review-sound]").forEach(button => button.addEventListener("click", () => {
+    const match = reviewSounds.find(item => item.sound === button.dataset.reviewSound);
+    if (!match) return;
+    selectedWord = lessons[match.word] ? match.word : selectedWord;
+    selectedSound = match.sound;
+    renderSentence();
+    renderWordCard();
+    document.getElementById("ps-word-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }));
+  box.querySelector("#ps-clear-history")?.addEventListener("click", () => {
+    practiceHistory = [];
+    reviewSounds = [];
+    savePracticeHistory();
+    renderPracticeHistory();
+    renderWordCard();
+  });
+}
+
 
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, ch => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -152,6 +214,10 @@ style.textContent = `
 #pronunciation-studio .ps-weak{color:var(--muted);font-size:.88em}
 #pronunciation-studio .ps-reading{font-size:18px;line-height:2;background:var(--bg);border-radius:12px;padding:12px}
 #pronunciation-studio .ps-reading small{display:block;font-size:13px;color:var(--muted);line-height:1.5}
+#pronunciation-studio .ps-history-list{padding-left:20px}
+#pronunciation-studio .ps-history-list li{margin:7px 0}
+#pronunciation-studio .ps-history-list li span{display:block;color:var(--muted);font-size:12px}
+
 @media(max-width:700px){#pronunciation-studio .ps-grid{grid-template-columns:1fr}}
 `;
 document.head.append(style);
@@ -201,6 +267,7 @@ root.innerHTML = `
     <div class="ps-note">Blue = stronger beat. The arrow shows where to link the words smoothly; do not add an extra sound. These are teaching cues, not measured stress results.</div>
   </div>
   <div class="ps-note">Word and sound-example playback use your device's English text-to-speech voice. The sound button plays real words containing the selected sound; it does not claim to produce a studio-recorded isolated phoneme. No learner audio is uploaded or saved by this demo.</div>
+  <div id="ps-practice-history" aria-live="polite"></div>
 `;
 
 function chooseVoice() {
@@ -324,6 +391,7 @@ function renderWordCard() {
       <p class="hint">${escapeHTML(lesson.pairTip)}</p>
     </div>
     <div class="ps-controls">
+      <button class="alt" id="ps-review-toggle">${reviewSounds.some(item => item.sound === selectedSound) ? "✓ Added to review" : "＋ Mark for review"}</button>
       <button id="ps-sound-play">🔊 Hear example words</button>
       <button id="ps-word-play">▶ Hear word</button>
       <button class="alt" id="ps-word-slow">🐢 Slow word</button>
@@ -336,13 +404,15 @@ function renderWordCard() {
     selectedSound = button.dataset.sound;
     renderWordCard();
     // The tap itself is the listening action: play real example words, never IPA text.
+    logPractice("Sound selected");
     speakSoundExamples(selectedSound);
   }));
-  card.querySelector("#ps-sound-play").onclick = () => speakSoundExamples(selectedSound);
-  card.querySelector("#ps-word-play").onclick = () => speak(lesson.word, 0.92);
-  card.querySelector("#ps-word-slow").onclick = () => speak(lesson.word, 0.52);
-  card.querySelector("#ps-pair-play").onclick = () => speakSequence(contrastWords[selectedWord], 0.72);
-  card.querySelector("#ps-sentence-context").onclick = () => speak(lesson.sentence, 0.9);
+  card.querySelector("#ps-review-toggle").onclick = toggleReviewSound;
+  card.querySelector("#ps-sound-play").onclick = () => { logPractice("Sound examples"); speakSoundExamples(selectedSound); };
+  card.querySelector("#ps-word-play").onclick = () => { logPractice("Word playback"); speak(lesson.word, 0.92); };
+  card.querySelector("#ps-word-slow").onclick = () => { logPractice("Slow word"); speak(lesson.word, 0.52); };
+  card.querySelector("#ps-pair-play").onclick = () => { logPractice("Minimal pair"); speakSequence(contrastWords[selectedWord], 0.72); };
+  card.querySelector("#ps-sentence-context").onclick = () => { logPractice("Sentence context"); speak(lesson.sentence, 0.9); };
 }
 
 function selectWord(word) {
@@ -376,3 +446,4 @@ if ("speechSynthesis" in window) {
 }
 renderSentence();
 renderWordCard();
+renderPracticeHistory();
