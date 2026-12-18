@@ -123,6 +123,21 @@ function makePhoneFocus(item, tips) {
   };
 }
 
+
+function makeStressFocus(word, syllable, wordIndex, syllableIndex) {
+  return {
+    type: "stress",
+    word: cleanText(word.text) || `Word ${wordIndex + 1}`,
+    syllableIndex,
+    expectedStress: syllable.stress_expected,
+    probability: syllable.stress_prob,
+    explanation: {
+      en: `The stress pattern in “${cleanText(word.text) || "this word"}” may need attention. Make the stronger syllable clearer, then say the whole word naturally.`,
+      ar: `توزيع النبر في كلمة “${cleanText(word.text) || "الكلمة"}” ممكن يحتاج تدريب. وضّحي المقطع الأقوى، وبعدها قولي الكلمة بشكل طبيعي.`
+    }
+  };
+}
+
 function makeWordFocus(word, index) {
   const lowPhones = (Array.isArray(word.phones) ? word.phones : [])
     .filter(phone => finiteProbability(phone.prob) && phone.prob < PHONE_REVIEW_THRESHOLD)
@@ -168,15 +183,25 @@ export function buildPronunciationFeedback(result, { maxFocus = DEFAULT_MAX_FOCU
     soundFocus.push(makePhoneFocus(item, tips));
   }
 
-  const wordFocus = (Array.isArray(result.words) ? result.words : [])
+  const words = Array.isArray(result.words) ? result.words : [];
+  const stressFocus = [];
+  words.forEach((word, wordIndex) => {
+    (Array.isArray(word?.syllables) ? word.syllables : []).forEach((syllable, syllableIndex) => {
+      if (finiteProbability(syllable?.stress_prob) && syllable.stress_prob < PHONE_REVIEW_THRESHOLD) {
+        stressFocus.push(makeStressFocus(word, syllable, wordIndex, syllableIndex));
+      }
+    });
+  });
+
+  const wordFocus = words
     .map((word, index) => ({ word, index }))
     .filter(({ word }) => word && (word.omitted === true ||
       (finiteProbability(word.prob) && word.prob < WORD_REVIEW_THRESHOLD)))
     .sort((a, b) => (a.word.prob ?? 0) - (b.word.prob ?? 0))
     .map(({ word, index }) => makeWordFocus(word, index));
 
-  const focusAreas = [...soundFocus];
-  const wordsWithSoundFocus = new Set(soundFocus.map(item => item.word.toLowerCase()));
+  const focusAreas = [...soundFocus, ...stressFocus];
+  const wordsWithSoundFocus = new Set(focusAreas.map(item => item.word.toLowerCase()));
   for (const item of wordFocus) {
     if (focusAreas.length >= maxFocus) break;
     if (!wordsWithSoundFocus.has(item.word.toLowerCase())) focusAreas.push(item);
