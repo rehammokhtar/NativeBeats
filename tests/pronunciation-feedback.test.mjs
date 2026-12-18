@@ -76,3 +76,14 @@ test("rejects invalid input and max-focus settings", () => {
   assert.throws(() => buildPronunciationFeedback(null), /result object/);
   assert.throws(() => buildPronunciationFeedback({}, { maxFocus: 0 }), /maxFocus/);
 });
+
+test("creates a cautious word-stress coaching focus from low stress evidence", () => {
+  const feedback = buildPronunciationFeedback({ words: [{
+    text: "record",
+    prob: 0.91,
+    syllables: [{ stress_expected: 1, stress_prob: 0.31 }]
+  }] });
+  assert.equal(feedback.focusAreas[0].type, "stress");
+  assert.match(feedback.focusAreas[0].explanation.en, /stress pattern/);
+  assert.match(feedback.focusAreas[0].explanation.ar, /النبر/);
+});
