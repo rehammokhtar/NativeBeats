@@ -78,3 +78,18 @@ Preserve upstream LICENSE and NOTICE material, model attribution, exact revision
 - `pronunciation-engine.js`: local-only loader, target validation, audio decoding/resampling and scorer adapter.
 - `tests/pronunciation-engine.test.mjs`: target-schema validation tests.
 - This spike does not modify the learner-facing Pronunciation Studio UI.
+
+
+## Learner feedback adapter (added 2026-12-18)
+
+- `pronunciation-feedback.js` converts the scorer's raw result into learner-facing feedback in English and Egyptian Arabic.
+- It uses the upstream `coaching` events and `tips` when present, plus low-probability word/phone evidence and sentence metrics.
+- Phone-level feedback is prioritized; a word-level warning for the same word is not repeated.
+- Feedback uses cautious wording ("possible area to practise") when the upstream coaching confidence is missing or weak. It never labels a sound as definitely wrong from a raw probability alone.
+- The module includes short corrective cues for a small set of common English sounds/features. For unfamiliar sounds it falls back to a neutral retry instruction instead of inventing articulation advice.
+- Sentence accuracy, fluency and prosodic values are passed through as normalized metrics. They are not converted into a NativeBeats proprietary grade.
+- Audio quality warnings can recommend a retry. This is not a record-and-compare feature: audio is used only as the input to the assessment engine and is not replayed, uploaded or persisted by this feedback adapter.
+
+### Current boundary
+
+This is a tested feedback-mapping layer, not proof that the assessment engine is ready for learners. The WASM/model/bundle assets are still absent, real end-to-end scoring is not yet available in this repository branch, and the pilot remains General American only. SSBE requires a separate validated target-generation path. Feedback thresholds and Egyptian Arabic explanations need review against real recordings and qualified human ratings before learner-facing activation.
