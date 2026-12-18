@@ -4,14 +4,18 @@ on:
   pull_request:
     paths:
       - "pronunciation-engine.js"
+      - "pronunciation-feedback.js"
       - "tests/pronunciation-engine.test.mjs"
+      - "tests/pronunciation-feedback.test.mjs"
       - "docs/PRONUNCIADA_INTEGRATION_SPIKE.md"
       - ".github/workflows/pronunciada-spike-check.yml"
   push:
     branches: [feature/pronunciada-assessment-spike]
     paths:
       - "pronunciation-engine.js"
+      - "pronunciation-feedback.js"
       - "tests/pronunciation-engine.test.mjs"
+      - "tests/pronunciation-feedback.test.mjs"
       - "docs/PRONUNCIADA_INTEGRATION_SPIKE.md"
       - ".github/workflows/pronunciada-spike-check.yml"
 
@@ -24,6 +28,8 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check pronunciation-engine.js
-      - name: Run target validation tests
-        run: node --test tests/pronunciation-engine.test.mjs
+        run: |
+          node --check pronunciation-engine.js
+          node --check pronunciation-feedback.js
+      - name: Run pronunciation engine and feedback tests
+        run: node --test tests/*.test.mjs
