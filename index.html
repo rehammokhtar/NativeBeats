@@ -2070,10 +2070,11 @@ function initVoiceExtras(){
       const cur=SHADOW_LINES[si];
       $("shadowBox").innerHTML=`<div class="chips">${SHADOW_LINES.map((x,i)=>`<button class="${i===si?"on":""}" data-si="${i}">${esc(x.c)}</button>`).join("")}</div>
       <div class="ex" style="margin-top:10px">${blind?`<b style="font-size:18px;color:var(--muted)">🙈 Blind Shadowing Mode — listen &amp; repeat purely by ear!</b>`:`<b style="font-size:20px">${esc(cur.en)}</b><div class="hint" style="margin:4px 0">🗣️ ${esc(cur.nat)}</div>`}<div class="ar">${esc(cur.ar)}</div></div>
-      <div class="row"><button class="b" id="shPlay">▶ Native (${spd}×)</button><button class="b alt sm" id="shSpd">${spd===1?"🐢 0.8×":"⚡ 1×"}</button><button class="b alt sm" id="shBlind">${blind?"👁️ Show text":"🙈 Blind mode"}</button></div>
+      <div class="row"><button class="b" id="shPlay">▶ Native (${spd}×)</button><button class="b alt sm" id="shSpd">${spd===1?"🐢 0.8×":"⚡ 1×"}</button><button class="b alt sm" id="shBlind">${blind?"👁️ Show text":"🙈 Blind mode"}</button><button class="b sun sm" id="shAiCoach">🤖 AI Coach</button></div>
       `;
       $("shadowBox").querySelectorAll("[data-si]").forEach(b=>b.onclick=()=>{si=+b.dataset.si;drawS()});
       $("shPlay").onclick=()=>say(cur.en,spd);
+      $("shAiCoach").onclick=()=>window.dispatchEvent(new CustomEvent("nativebeats:ai-practice",{detail:{source:"Shadowing lesson",title:"Shadowing · "+cur.c,focus:"Listening, chunking, connected speech, natural rhythm and sentence stress",explanation:"The lesson pairs a natural spoken version with the written sentence and Arabic meaning.",why:"Shadowing helps learners notice how words flow together in real speech.",tip:"Listen once, repeat the sentence aloud privately, then type which words felt difficult or how you would use the phrase.",examples:[cur.en,cur.nat],contrasts:[cur.en+" → "+cur.nat],accent:"Use the selected English accent reference."}}));
       $("shSpd").onclick=()=>{spd=spd===1?0.8:1;drawS()};$("shBlind").onclick=()=>{blind=!blind;drawS()};
       
     };
