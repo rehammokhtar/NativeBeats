@@ -1,24 +1,24 @@
 # NativeBeats Pronunciada assessment spike
 
-Status: isolated engineering spike; not production-ready and not yet connected to learner scoring.
+Status: isolated engineering spike with a tested bilingual feedback mapper. It is not yet a learner-ready assessment feature.
 
 ## Goal
 
-Prove that NativeBeats can run a real English pronunciation assessment locally in the browser using the upstream Pronunciada C++/WebAssembly scorer. Learner audio must remain on the device. All engine code, WASM, model, and scoring bundle must be served from the NativeBeats origin; this adapter rejects cross-origin asset locations.
+Run prompted English pronunciation assessment locally in the browser. The learner's short microphone input is used in memory for the assessment only; this feature does not provide record-and-compare playback, upload audio, or persist recordings.
 
-## Upstream project and pin
+## Upstream implementation
 
 - Project: https://github.com/moglearn/pronunciada
-- Upstream revision reviewed: `5d079516782544fb573a5f182f5558bb25aef115`
-- Upstream implementation: `cpp/wasm/pronunciada-wasm-main.js`, `cpp/wasm/pronunciada-wasm-main.wasm`, `cpp/wasm/pronunciada.js`
-- Model: `model.q4.scoring.onnx` (approximately 52.3 MB)
-- English bundle: `pronunciada-en.bin` (approximately 3 MB)
-- Expected memory: upstream browser measurements reached approximately 275 MB while scoring.
-- Upstream browser validation was on Chromium desktop; Safari, Firefox, and phones were not validated in that report.
+- Reviewed upstream revision: `8f449b5eac5546f29ae0bfd5462209bdc1b7a4e0` (2026-12-17).
+- Browser demo: `cpp/wasm/example.html`; the C++/WASM build emits `pronunciada.js`, `pronunciada-wasm-main.js`, and `pronunciada-wasm-main.wasm`.
+- Model: `model.onnx` (about 52 MB).
+- English scoring bundle: `pronunciada-en.bin` (a few MB).
+- The upstream browser demo calls `createPronunciationScorer(Module, modelBytes, bundleBytes)`, then `scorer.score(samples, 16000, target, 0.5)`.
+- The current browser demo and npm package use same-device WASM inference. The upstream repo reports about 0.36 GB peak memory in its benchmark table; device testing remains mandatory.
 
-## Required local asset layout
+## Local asset layout expected by this adapter
 
-The adapter expects these files to be packaged and served by NativeBeats itself:
+All runtime and model files must be served by the NativeBeats origin. Do not load JavaScript, WASM, model, or language bundles from a third-party CDN at runtime.
 
 ```text
 vendor/pronunciada/
@@ -26,70 +26,57 @@ vendor/pronunciada/
   pronunciada-wasm-main.js
   pronunciada-wasm-main.wasm
   en/
-    model.onnx                 # model.q4.scoring.onnx, renamed
+    model.onnx
     pronunciada-en.bin
 ```
 
-Do not point the production app to Hugging Face, a CDN, or another third-party host. The first-time download should be from the NativeBeats origin and may be cached in browser storage. If the assets are not installed, the UI must explain that the assessment engine is unavailable; it must not substitute transcript matching, browser speech recognition, a paid API, or a made-up score.
+The binary assets are intentionally not committed yet. The reproducible build, source revision, checksums, redistribution notices, and same-origin hosting must be completed before enabling the engine. An absent model must produce a clear unavailable state, never transcript matching or an invented score.
 
-The binary assets are intentionally not committed in this spike. Their build, provenance, checksum, redistribution and hosting plan must be completed before enabling the engine.
+## Pilot scope and limitations
 
-## Current pilot scope
-
-- English only.
-- General American (GA) target inventory only.
-- Fixed, pre-generated and human-reviewed prompts only.
-- Mono 16 kHz float audio, maximum 30 seconds.
-- Returns raw sentence/word/phone probabilities and timestamps from the upstream scorer.
-- The adapter does not invent feedback labels or convert probabilities into a learner grade.
-
-**SSBE is deliberately disabled.** The upstream English front-end is based on CMUdict/ARPAbet and its published English inventory includes GA rhotic vowels. It is not a verified SSBE target generator. British scoring requires a separate target-generation and validation path, not simply changing the UI accent selector.
-
-## Audio handling
-
-`decodeAudioBlobToMono16k()` decodes the learner's recording locally, resamples it to mono 16 kHz using Web Audio, checks duration and reports basic quiet/clipping warnings. It does not upload or retain the audio.
+- English General American targets only.
+- SSBE must remain disabled for automated scoring. The upstream English front-end uses CMUdict and is not a validated SSBE target generator. A British accent toggle in the teaching UI is not evidence of SSBE assessment support.
+- Fixed, pre-generated and human-reviewed words and sentences only.
+- The C++/WASM result exposes sentence `prob`, word `prob`, phone `prob`, phone timestamps, and optional word/syllable stress fields. The current C++/WASM API does not expose the older `coaching` / `tips` event interface.
+- A probability below 0.5 is the upstream default review threshold for acceptability. It is not a percentage pronunciation grade and must not be described as the probability of a particular substitution.
+- Sentence `scores.accuracy`, `fluency`, `prosodic`, and `total` are separate normalized expert-rating dimensions. Display them on a 0–10 scale if displayed; do not average them with word/sound probabilities.
+- A low expected-phone probability can flag a sound to practise, but the scorer does not necessarily identify the exact alternative sound the learner produced. Feedback must say this plainly.
 
 ## Target generation
 
-Pronunciada expects a versioned `pronunciada-target` JSON object containing words, syllables, phone symbols, nuclei and stress metadata. Ordinary text is not a valid target. For this first pilot, targets must be generated offline with the pinned upstream English front-end and reviewed before they are added to the app. Do not use hand-written IPA as a substitute for the model's expected target format.
+The target is not plain text or arbitrary IPA. Generate each prompt offline with the pinned upstream text front-end using `scripts/make_targets.py` / `pronunciada.core.phones_for`. The target object includes the word, character span, syllables, expected phones, and the generated `uncertain` and `oov` flags. Targets must be reviewed before being added to NativeBeats. Do not hand-write IPA as a substitute for the upstream target generator.
 
-## Licensing review required before distribution
+## Feedback layer
 
-The upstream licensing audit states:
-- Pronunciada code: Apache-2.0.
-- Acoustic model: CC BY 4.0; attribution and change notices are required.
-- Bundled lexicons/data have additional per-file licenses and exceptions.
+- `pronunciation-feedback.js` maps the current upstream `words[].prob`, `words[].phones[].prob`, `words[].syllables[].stress_prob`, sentence scores, completeness, and audio warnings.
+- It prioritizes one lowest-probability sound per word, then stress and word-level feedback, capped to a small number of focus areas.
+- It gives English and Egyptian Arabic corrective explanations for a limited set of supported sounds. Unknown sounds receive a neutral practice suggestion rather than invented articulation claims.
+- It does not infer a replacement phoneme. It explains that a low expected-sound probability flags a review area, not the exact sound the learner produced.
+- Sentence metrics are shown as marks out of ten, not percentages. Sentence acceptability probability is not presented as a grade.
+- The adapter accepts both the upstream result object and the NativeBeats wrapper shape containing `raw`.
 
-Preserve upstream LICENSE and NOTICE material, model attribution, exact revision, model SHA-256, bundle provenance, and a third-party notices page. Confirm that every file copied into the NativeBeats distribution is cleared for the intended commercial use. This document is not legal advice.
+## Licensing and provenance
+
+The upstream code is Apache-2.0. The acoustic ZIPA model is CC BY 4.0 and requires attribution and notice of changes. The English bundle includes CMUdict under its BSD-style license; retain the upstream `LICENSE`, `NOTICE`, and third-party notices for the exact binary build. The C++ browser build also bundles third-party runtime components such as ONNX Runtime and kaldi-native-fbank, whose notices must be retained. Re-check the per-file audit before redistributing binaries in a commercial product.
+
+Upstream licensing reference: https://github.com/moglearn/pronunciada/blob/main/docs/LICENSING.md
 
 ## Acceptance gates before learner-facing activation
 
-1. Build reproducibly from the pinned upstream revision.
-2. Record exact hashes and versions for WASM, model and English bundle.
-3. Generate fixed targets with the upstream front-end; test all 20 pilot words and 10 sentences.
-4. Verify engine outputs against upstream's own native scorer for the same recordings.
-5. Validate against qualified human ratings from consenting Egyptian adult learners; measure false positives, false negatives and per-phoneme agreement.
-6. Test Chromium, Firefox and Safari on desktop and representative Android/iOS devices, including memory pressure and offline cache behavior.
-7. Confirm no cross-origin requests are made for engine assets and no audio leaves the device.
-8. Only then design conservative, confidence-aware learner feedback. No nativeness score and no accent-erasure messaging.
+1. Build from the pinned upstream source and record exact source, model, bundle, and WASM hashes.
+2. Generate fixed targets with the upstream frontend and test each target with the real browser scorer.
+3. Compare WASM outputs with the upstream native scorer on the same audio and targets.
+4. Validate feedback against qualified human ratings from consenting adult Egyptian English learners; measure false positives and false negatives by sound and accent.
+5. Test current Android Chrome devices and desktop Chromium; add Safari/Firefox testing where supported.
+6. Measure first-load download, peak memory, scoring latency, retry behavior, offline cache, microphone permissions, and low-end-device failures.
+7. Verify no learner audio leaves the device and the asset loader rejects cross-origin paths.
+8. Only then activate the learner-facing UI. Do not display a nativeness score or frame the learner's accent as something to erase.
 
 ## Current implementation files
 
-- `pronunciation-engine.js`: local-only loader, target validation, audio decoding/resampling and scorer adapter.
-- `tests/pronunciation-engine.test.mjs`: target-schema validation tests.
-- This spike does not modify the learner-facing Pronunciation Studio UI.
+- `pronunciation-engine.js`: same-origin loader, target validation, local audio decoding/resampling, and raw scorer adapter.
+- `pronunciation-feedback.js`: bilingual feedback mapping for the current result schema.
+- `tests/pronunciation-engine.test.mjs`: target schema tests.
+- `tests/pronunciation-feedback.test.mjs`: feedback mapping tests.
 
-
-## Learner feedback adapter (added 2026-12-18)
-
-- `pronunciation-feedback.js` converts the scorer's raw result into learner-facing feedback in English and Egyptian Arabic.
-- It uses the upstream `coaching` events and `tips` when present, plus low-probability word/phone evidence and sentence metrics.
-- Phone-level feedback is prioritized; a word-level warning for the same word is not repeated.
-- Feedback uses cautious wording ("possible area to practise") when the upstream coaching confidence is missing or weak. It never labels a sound as definitely wrong from a raw probability alone.
-- The module includes short corrective cues for a small set of common English sounds/features. For unfamiliar sounds it falls back to a neutral retry instruction instead of inventing articulation advice.
-- Sentence accuracy, fluency and prosodic values are passed through as normalized metrics. They are not converted into a NativeBeats proprietary grade.
-- Audio quality warnings can recommend a retry. This is not a record-and-compare feature: audio is used only as the input to the assessment engine and is not replayed, uploaded or persisted by this feedback adapter.
-
-### Current boundary
-
-This is a tested feedback-mapping layer, not proof that the assessment engine is ready for learners. The WASM/model/bundle assets are still absent, real end-to-end scoring is not yet available in this repository branch, and the pilot remains General American only. SSBE requires a separate validated target-generation path. Feedback thresholds and Egyptian Arabic explanations need review against real recordings and qualified human ratings before learner-facing activation.
+This PR remains a research/integration spike. Model loading, real scoring, Android browser performance, SSBE validation, and learner-facing integration are not yet complete.
