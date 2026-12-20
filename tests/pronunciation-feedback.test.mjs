@@ -57,8 +57,8 @@ test("uses the lowest phone when only the word probability is below threshold", 
     phones: [{ ipa: "ʃ", prob: 0.8 }, { ipa: "ɪ", prob: 0.7 }, { ipa: "p", prob: 0.75 }]
   }] });
   assert.equal(feedback.focusAreas[0].type, "word");
-  assert.equal(feedback.focusAreas[0].lowestSound, "p");
-  assert.match(feedback.focusAreas[0].explanation.en, /Start with p/);
+  assert.equal(feedback.focusAreas[0].lowestSound, "ɪ");
+  assert.match(feedback.focusAreas[0].explanation.en, /Start with ɪ/);
 });
 
 test("handles omitted words without pretending a phone was identified", () => {
