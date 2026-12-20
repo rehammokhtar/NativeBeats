@@ -152,9 +152,12 @@ jobs:
       - name: Commit generated targets and runtime assets to this feature branch
         run: |
           set -euo pipefail
-          mkdir -p pronunciation-targets vendor
+          mkdir -p pronunciation-targets vendor/pronunciada
           cp .generated/en.json pronunciation-targets/en.json
-          cp -R .generated/runtime/pronunciada vendor/pronunciada
+          test -f .generated/runtime/pronunciada/pronunciada.js
+          rm -rf vendor/pronunciada
+          mkdir -p vendor/pronunciada
+          cp -R .generated/runtime/pronunciada/. vendor/pronunciada/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -z "$(git status --porcelain -- pronunciation-targets/en.json vendor/pronunciada)" ]; then
