@@ -6,6 +6,7 @@ NativeBeats is a browser-based English pronunciation and reading practice app, w
 
 - `index.html` is the **active web app entry point** and the file GitHub Pages should serve.
 - `pronunciation-studio.js` contains the guided Pronunciation Studio used by the current development branch.
+- `lesson-ai-practice.js` provides shared lesson-specific AI practice for sound, linking, stress, Reading, and Pronunciation Studio lessons.
 - `sw.js` is the **only active service worker**. The app registers this lowercase filename.
 - `manifest.json` and the root-level icon files provide install metadata and app icons.
 - `NativeBeats.html` is retained as a **legacy snapshot** for reference. It is not the active entry point and should not be used as the Pages homepage.
