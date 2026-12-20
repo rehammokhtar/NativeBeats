@@ -369,6 +369,7 @@ function renderWordCard() {
       <p class="hint">${escapeHTML(lesson.pairTip)}</p>
     </section>
     <div class="ps-controls">
+      <button type="button" class="alt" id="ps-ai-coach">🤖 Practice with AI Coach</button>
       <button type="button" class="alt" id="ps-review-toggle">${reviewSounds.some(item => item.sound === selectedSound) ? "✓ Added to review" : "＋ Mark for review"}</button>
       <button type="button" id="ps-sound-play">🔊 Hear example words</button>
       <button type="button" id="ps-word-play">▶ Hear word</button>
@@ -384,6 +385,20 @@ function renderWordCard() {
     logPractice("Sound selected");
     speakSoundExamples(selectedSound);
   }));
+  card.querySelector("#ps-ai-coach").onclick = () => {
+    logPractice("AI coaching opened");
+    window.dispatchEvent(new CustomEvent("nativebeats:ai-practice", { detail: {
+      source: "Pronunciation Studio",
+      title: lesson.word + " · " + selectedSound,
+      focus: selectedSound + " in " + lesson.word,
+      explanation: help[1],
+      why: lesson.pairTip,
+      tip: help[2],
+      examples: soundExamples[selectedSound] || [lesson.word],
+      contrasts: [lesson.pair],
+      accent: accent === "ssbe" ? "British · SSBE" : "American · General American"
+    }}));
+  };
   card.querySelector("#ps-review-toggle").onclick = toggleReviewSound;
   card.querySelector("#ps-sound-play").onclick = () => { logPractice("Sound examples"); speakSoundExamples(selectedSound); };
   card.querySelector("#ps-word-play").onclick = () => { logPractice("Word playback"); speak(lesson.word, 0.92); };
