@@ -38,7 +38,7 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const studio = fs.readFileSync('pronunciation-studio.js', 'utf8');
           const coach = fs.readFileSync('lesson-ai-practice.js', 'utf8');
-          const scriptStart = html.indexOf('<script>\\n{');
+          const scriptStart = html.indexOf('<script>' + String.fromCharCode(10) + '{');
           const scriptEnd = html.indexOf('</script>', scriptStart);
           if (scriptStart < 0 || scriptEnd < 0) throw new Error('Inline app script not found');
           const inline = html.slice(scriptStart + '<script>'.length, scriptEnd);
