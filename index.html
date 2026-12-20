@@ -319,17 +319,17 @@ body.show-ar .ar-peek{display:none}
 </section>
 
 <section class="panel" id="p-sounds">
-  <h2>Sounds</h2>
-  <p class="hint">The English sounds Arabic speakers find hardest: where your tongue and lips go, and why we get them wrong.</p>
-  <p class="ar">أصوات الإنجليزي اللي بتصعب على العرب: اللسان والشفايف بيروحوا فين، وليه بنغلط فيها.</p>
+  <h2>Sound contrasts</h2>
+  <p class="hint">Practise selected English sound contrasts, with examples for hearing and producing the difference.</p>
+  <p class="ar">اتدربي على فروق مختارة بين أصوات الإنجليزي، مع أمثلة تساعدك تسمعي الفرق وتنطقيه.</p>
   <div class="chips" id="soundCats"></div>
   <div id="sounds-list" class="lgrid"></div><div id="sounds-lesson" hidden></div>
 </section>
 
 <section class="panel" id="p-engsounds">
-  <h2>🔤 English Sounds (All 44 IPA Vowels &amp; Consonants)</h2>
-  <p class="hint">All 44 English sounds arranged by category: Short Vowels, Long Vowels, Diphthongs, Voiceless Consonants, and Voiced Consonants.</p>
-  <p class="ar">كل أصوات الإنجليزي الـ ٤٤ متقسمة حسب النوع: حروف متحركة قصيرة، طويلة، مزدوجة، وسواكن مهموسة ومجهورة.</p>
+  <h2>🔤 English IPA chart (44 sounds · SSBE reference)</h2>
+  <p class="hint">A traditional British SSBE reference chart. General American uses a different vowel system, so the vowel symbols are not interchangeable across accents.</p>
+  <p class="ar">ده جدول مرجعي تقليدي للنطق البريطاني SSBE. الأمريكي General American عنده نظام مختلف للحركات، فمش كل رموز الـ vowels ينفع نعتبرها متطابقة بين اللهجتين.</p>
   <div class="chips" id="esCats"></div>
   <div id="esGrid" class="lgrid"></div>
 </section>
@@ -657,47 +657,47 @@ const SOUNDS=[
   ex:[["I have a very nice view."],["Five vans are leaving."],["Every evening I visit my family."]],quiz:"pairs"},
  {t:"TH in think",ta:"الـ th اللي في think",ipa:"/θ/",
   how:["Put the tip of your tongue lightly between your teeth and blow air out. No voice.","حطي طرف لسانك بالراحة بين سنانك وطلّعي هوا، من غير صوت."],
-  why:["Egyptians usually change it to /s/ (sink) or /t/ (tink). You already know this sound: it's ث in Fusha!","المصريين غالباً بيقولوها س أو ت. وانتي أصلاً عارفة الصوت ده: ده حرف الثاء في الفصحى!"],
+  why:["Some learners replace /θ/ with /s/ or /t/. Arabic ث can be a helpful comparison, but English /θ/ still needs its own listening and speaking practice.","بعض المتعلمين بيبدلوا /θ/ بـ /s/ أو /t/. حرف الثاء في الفصحى ممكن يساعد في المقارنة، لكن /θ/ الإنجليزي محتاج تدريب سمع ونطق لوحده."],
   tip:["Use a mirror: you should see the tip of your tongue.","بصي في المراية: لازم تشوفي طرف لسانك."],
   pairs:[["think","sink"],["thank","tank"],["three","tree"],["thick","sick"],["path","pass"],["mouth","mouse"]],
   ex:[["Thank you for the three things."],["I think it's Thursday."],["Both of them are healthy."]],quiz:"pairs"},
  {t:"TH in this",ta:"الـ th اللي في this",ipa:"/ð/",
   how:["Same tongue position as /θ/, but add your voice. Feel the buzz on your tongue.","نفس مكان اللسان بتاع /θ/، بس ضيفي صوت. هتحسي برعشة على لسانك."],
-  why:["Egyptians change it to /d/ or /z/, so 'this' becomes 'dis' or 'zis'. It's ذ in Fusha.","المصريين بيقولوها د أو ز، فـ this بتطلع \"دِس\" أو \"زِس\". ده حرف الذال في الفصحى."],
+  why:["Some learners replace /ð/ with /d/ or /z/. Arabic ذ can be a useful comparison, but the English sound needs practice in its own words and context.","المصريين بيقولوها د أو ز، فـ this بتطلع \"دِس\" أو \"زِس\". ده حرف الذال في الفصحى."],
   tip:["The, this, that, they, there, then: these tiny words are everywhere. Fix them and you instantly sound better.","the و this و that و they و there و then موجودين في كل جملة تقريباً. لو ظبطتيهم هتفرق على طول."],
   pairs:[["then","den"],["they","day"],["those","doze"],["breathe","breeze"],["though","dough"]],
   ex:[["This is the other one."],["They're with their brother."],["Is that the weather there?"]],quiz:"pairs"},
  {t:"Short i vs long ee",ta:"الـ i القصيرة والـ ee الطويلة",ipa:"/ɪ/ · /iː/",
-  how:["/iː/ (sheep) is long, with lips spread like a smile. /ɪ/ (ship) is short and relaxed, with the mouth a little more open.","/iː/ (sheep) طويلة والشفايف مفرودة زي الابتسامة. /ɪ/ (ship) قصيرة ومرتاحة، والبق مفتوح أكتر شوية."],
+  how:["/iː/ in sheep is usually closer and tenser; /ɪ/ in ship is more relaxed and slightly more open. Duration matters, but vowel quality matters too.","/iː/ (sheep) طويلة والشفايف مفرودة زي الابتسامة. /ɪ/ (ship) قصيرة ومرتاحة، والبق مفتوح أكتر شوية."],
   why:["Many learners make every 'i' long, so 'live' sounds like 'leave' and 'ship' like 'sheep'.","ناس كتير بيقولوا كل i طويلة، فـ live بتتسمع leave، وship (مركب) بتتسمع sheep (خروف)."],
   tip:["Short /ɪ/ is lazy and quick. Don't smile on it.","الـ /ɪ/ القصيرة كسلانة وسريعة، فماتبتسميش وانتي بتقوليها."],
   pairs:[["ship","sheep"],["live","leave"],["fill","feel"],["sit","seat"],["chip","cheap"],["it","eat"]],
   ex:[["Is this seat free?"],["Please fill it in."],["He lives in a big city."]],quiz:"pairs"},
  {t:"cat vs cut",ta:"الفرق بين cat و cut",ipa:"/æ/ · /ʌ/",
   how:["/æ/ (cat): open your mouth wide, drop your jaw, tongue low and forward. /ʌ/ (cut): a short, relaxed 'uh' in the middle of your mouth.","/æ/ (cat): افتحي بقك كويس ونزّلي فكك، واللسان واطي ولقدام. /ʌ/ (cut): \"أه\" قصيرة ومرتاحة في نص البق."],
-  why:["Arabic has one 'a' sound, so cat, cut and cart can all come out the same.","العربي فيه صوت فتحة واحد، فـ cat و cut و cart ممكن يطلعوا شبه بعض."],
+  why:["The vowel in cat (/æ/) and cut (/ʌ/) differs in tongue position and quality. Cart has a separate r-influenced or long-vowel pattern depending on accent: typically /ɑː/ in SSBE and /ɑr/ in General American.","العربي فيه صوت فتحة واحد، فـ cat و cut و cart ممكن يطلعوا شبه بعض."],
   tip:["For /æ/, drop your jaw more than feels normal.","مع /æ/ نزّلي فكك أكتر من اللي متعودة عليه."],
   pairs:[["cat","cut"],["bag","bug"],["cap","cup"],["ran","run"],["match","much"],["hat","hut"]],
   ex:[["That black cat is fat."],["Come and have some fun."],["I ran, but I didn't run fast."]],quiz:"pairs"},
  {t:"full vs fool",ta:"الفرق بين full و fool",ipa:"/ʊ/ · /uː/",
-  how:["/uː/ (food) is long, with round lips pushed forward. /ʊ/ (book) is short and relaxed, lips only a little round.","/uː/ (food) طويلة والشفايف مدورة ولقدام. /ʊ/ (book) قصيرة ومرتاحة والشفايف مدورة شوية بس."],
+  how:["/uː/ in food is usually tenser and more peripheral; /ʊ/ in book is more relaxed and slightly more central. Duration differs too, but this is not only a long-versus-short contrast.","/uː/ (food) طويلة والشفايف مدورة ولقدام. /ʊ/ (book) قصيرة ومرتاحة والشفايف مدورة شوية بس."],
   why:["Learners often make every 'oo' long, so 'full' sounds like 'fool' and 'look' like 'Luke'.","ناس كتير بيقولوا كل oo طويلة، فـ full بتتسمع fool (أهبل)."],
   tip:["Words with oo + k (book, look, cook) and good, foot, could, should, would are short.","الكلمات اللي فيها oo وبعدها k (book و look و cook)، وكمان good و foot و could و should و would، قصيرة."],
   pairs:[["full","fool"],["pull","pool"],["look","Luke"]],
   ex:[["Could you look at the good book?"],["The pool is full."],["You should choose the blue shoes."]],quiz:"pairs"},
  {t:"The schwa",ta:"صوت الـ schwa",ipa:"/ə/",
   how:["/ə/ is a tiny, lazy 'uh'. Relax your whole mouth and don't move anything. It's the most common sound in English.","/ə/ \"أه\" صغيرة جداً وكسلانة. رخّي بقك كله وماتحركيش حاجة. ده أكتر صوت متكرر في الإنجليزي."],
-  why:["Unstressed vowels almost always become /ə/: about = əBOUT, banana = bəNAnə. If you say every vowel clearly, you sound robotic and natives hear the wrong stress.","الحروف المتحركة اللي مش عليها ضغط بتبقى /ə/ تقريباً دايماً. لو نطقتي كل حرف بوضوح هتبانى زي الروبوت، والـ Native هيسمع الضغط في مكان غلط."],
+  why:["Many unstressed syllables reduce to /ə/, as in the first syllable of about and the final syllable of banana. Not every unstressed vowel becomes schwa; the pattern depends on the word, accent and speaking context.","الحروف المتحركة اللي مش عليها ضغط بتبقى /ə/ تقريباً دايماً. لو نطقتي كل حرف بوضوح هتبانى زي الروبوت، والـ Native هيسمع الضغط في مكان غلط."],
   tip:["Look for the schwa in small words too: a, the, to, of, and, can.","دوري على الـ schwa في الكلمات الصغيرة كمان: a و the و to و of و and و can."],
   ex:[["about","ə-BOUT"],["banana","bə-NA-nə"],["today","tə-DAY"],["problem","PRO-bləm"],["police","pə-LICE"],["Can you open the window?","kən yə O-pən thə WIN-də?"]],quiz:"none"},
- {t:"The American R",ta:"الـ R الأمريكي",ipa:"/r/",
-  how:["Pull your tongue back and curl the tip up a little. The tip must NOT touch the roof of your mouth, and it never trills.","اسحبي لسانك لورا وارفعي طرفه شوية. طرف اللسان ماينفعش يلمس سقف بقك، والصوت مابيرعشش خالص."],
-  why:["The Arabic ر taps or trills, but in English the tongue never touches anything. Americans also say the r at the end of words (car, world); British speakers often drop it.","الراء العربي بيخبط أو بيرعش، لكن في الإنجليزي اللسان مابيلمسش حاجة. والأمريكان بيقولوا الـ r في آخر الكلمة (car و world)، والبريطانيين غالباً لأ."],
+ {t:"English R (General American focus)",ta:"صوت R الإنجليزي (التركيز على الأمريكي)",ipa:"/ɹ/",
+  how:["Use a smooth approximant [ɹ], not a tap or trill. The tongue can be bunched or slightly curled; it does not need one fixed shape.","اسحبي لسانك لورا وارفعي طرفه شوية. طرف اللسان ماينفعش يلمس سقف بقك، والصوت مابيرعشش خالص."],
+  why:["English R is not the tapped or rolled Arabic ر. General American usually pronounces r after vowels (car, world); SSBE usually does not, except in linking contexts.","الراء العربي بيخبط أو بيرعش، لكن في الإنجليزي اللسان مابيلمسش حاجة. والأمريكان بيقولوا الـ r في آخر الكلمة (car و world)، والبريطانيين غالباً لأ."],
   tip:["Start with a long 'errrr' like a growling dog, then add it to words.","ابدئي بـ \"إررر\" طويلة زي الكلب وهو بيزمجر، وبعدين حطيها في الكلمات."],
   ex:[["red"],["very"],["car"],["world"],["girl"],["Rarely really rainy."],["Are you ready for work?"]],quiz:"none"},
  {t:"No extra vowel",ta:"من غير حرف زيادة",ipa:"sp · st · sk",
   how:["Say groups of consonants together, with no vowel before or between them: 'speak', not 'e-speak' or 'se-peak'.","قولي الحروف الساكنة اللي جنب بعض مع بعض، من غير ما تحطي حرف قبلهم أو بينهم: speak، مش \"إسبيك\" ولا \"سِبيك\"."],
-  why:["Arabic words can't start with two consonants, so the brain adds a vowel. Natives may hear a different word or an extra syllable.","الكلمة في العربي مابتبدأش بحرفين ساكنين، فالمخ بيزود حرف متحرك لوحده. والـ Native ممكن يسمع كلمة تانية أو مقطع زيادة."],
+  why:["Some learners find initial /sp/, /st/ and /sk/ clusters unfamiliar and may insert a short vowel. This varies by speaker; it is not true of every Arabic speaker.","الكلمة في العربي مابتبدأش بحرفين ساكنين، فالمخ بيزود حرف متحرك لوحده. والـ Native ممكن يسمع كلمة تانية أو مقطع زيادة."],
   tip:["Start by hissing: sssss-peak, then make the s shorter.","ابدئي بصفير: سسسس-بيك، وبعدين قصّري الـ s واحدة واحدة."],
   ex:[["speak"],["street"],["school"],["spring"],["Stop the bus at the station."],["She studies Spanish in Spain."]],quiz:"none"},
  {t:"-ed endings",ta:"نطق ‎-ed",ipa:"/t/ · /d/ · /ɪd/",
@@ -883,7 +883,7 @@ const SCENES=[
  ["The Office","Jim and Dwight","Fast casual English and jokes","The Office Jim Dwight funniest scenes","جيم ودوايت: إنجليزي سريع وهزار"],
  ["The Office","Michael Scott's speeches","Speaking in front of people","The Office Michael Scott speech","خطب مايكل: الكلام قدام ناس"]
 ];
-const NAV=[["today","Today"],["kids","🧒 Kids"],["sounds","Sounds"],["engsounds","🔤 English Sounds"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["pronunciation","🗣️ Pronunciation Studio"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
+const NAV=[["today","Today"],["kids","🧒 Kids"],["sounds","Sound contrasts"],["engsounds","🔤 IPA chart"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["pronunciation","🗣️ Pronunciation Studio"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
 const KIND={sounds:SOUNDS,linking:LINKS,stress:STRESS};
 
 /* ================= STATE ================= */
@@ -1891,13 +1891,13 @@ SOUNDS.push(
   tip:["Hum 'ng' with your mouth open, like the end of 'sing', and stop there.","اعملي \"ننج\" من مناخيرك والبق مفتوح زي آخر sing، واقفي عندها."],
   pairs:[["sin","sing"],["thin","thing"],["ran","rang"],["win","wing"],["ban","bang"]],
   ex:[["sing"],["morning"],["I'm going shopping."],["Something is wrong."],["singer (no g) · finger (with g)","SING-er · FING-ger"]],quiz:"pairs"},
- {t:"The bird vowel",ta:"صوت bird",ipa:"/ɜː/",
-  how:["Relax your lips, keep your tongue in the middle, and add a soft American r: bird, work, girl, first.","رخّي شفايفك، وخلي لسانك في النص، وضيفي r أمريكي ناعمة: bird و work و girl و first."],
+ {t:"The BIRD vowel (accent difference)",ta:"حركة كلمة BIRD (اختلاف اللهجة)",ipa:"SSBE /ɜː/ · GA /ɝ/",
+  how:["In SSBE, /ɜː/ is a long central vowel without a pronounced r in this word. In General American, the vowel is r-coloured: /ɝ/ or /ɜr/, depending on transcription system.","رخّي شفايفك، وخلي لسانك في النص، وضيفي r أمريكي ناعمة: bird و work و girl و first."],
   why:["Arabic has no such vowel, so 'work' can sound like 'walk', and 'bird' like 'bed'.","العربي مفيهوش الصوت ده، فـ work ممكن تتسمع walk، وbird تتسمع bed."],
   tip:["Don't round your lips on it: work ≠ walk.","ماتدوريش شفايفك: work غير walk."],
   pairs:[["walk","work"],["ward","word"],["bed","bird"],["ten","turn"],["head","heard"]],
   ex:[["I work on Thursday."],["Her first word."],["The girl learned German."]],quiz:"pairs"},
- {t:"Moving vowels",ta:"الحروف المتحركة اللي بتتحرك",ipa:"/eɪ/ /oʊ/ /aɪ/ /aʊ/ /ɔɪ/",
+ {t:"Moving vowels (accent reference)",ta:"الحركات المتحركة (حسب اللهجة)",ipa:"SSBE /əʊ/ · GA /oʊ/ · /eɪ/ /aɪ/ /aʊ/ /ɔɪ/",
   how:["These vowels glide from one shape to another: day (e→i), go (o→u, lips round at the end), my (a→i), now (a→u), boy (o→i).","الحروف دي بتتحرك من شكل لشكل: day (إ←ي)، و go (أ←و والشفايف بتتدوّر في الآخر)، و my و now و boy."],
   why:["Egyptians often say these flat: 'go' like 'gō' and 'day' like 'dē'. Without the glide, 'coast' sounds like 'cost' and 'wait' like 'wet'.","المصريين غالباً بيقولوها ثابتة من غير حركة: go بتطلع \"جوو\" و day بتطلع \"دِه\". ومن غير الحركة، coast تتسمع cost و wait تتسمع wet."],
   tip:["Exaggerate the movement at first: go-oo-w, da-ay.","بالغي في الحركة في الأول: جو-وو، دي-ي."],
@@ -3951,6 +3951,6 @@ try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serv
 }
 </script>
 <script type="module" src="pronunciation-studio.js"></script>
-<script type="module" src="pronunciation-analysis.js"></script>
+
 </body>
 </html>

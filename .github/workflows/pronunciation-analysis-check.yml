@@ -1,33 +1,23 @@
-name: NativeBeats pronunciation analysis checks
+name: NativeBeats Pronunciation Studio checks
 
 on:
   pull_request:
     paths:
-      - "pronunciation-engine.js"
-      - "pronunciation-feedback.js"
-      - "pronunciation-analysis.js"
+      - "index.html"
       - "pronunciation-studio.js"
-      - "scripts/generate-pronunciation-targets.py"
-      - "pronunciation-targets/**"
-      - "tests/pronunciation-*.test.mjs"
       - ".github/workflows/pronunciation-analysis-check.yml"
   push:
     branches: [feature/pronunciation-analysis-feedback]
     paths:
-      - "pronunciation-engine.js"
-      - "pronunciation-feedback.js"
-      - "pronunciation-analysis.js"
+      - "index.html"
       - "pronunciation-studio.js"
-      - "scripts/generate-pronunciation-targets.py"
-      - "pronunciation-targets/**"
-      - "tests/pronunciation-*.test.mjs"
       - ".github/workflows/pronunciation-analysis-check.yml"
 
 permissions:
   contents: read
 
 jobs:
-  static-and-unit-tests:
+  studio-checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,135 +25,10 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
+        run: node --check pronunciation-studio.js
+      - name: Check learner-facing scope
         run: |
-          node --check pronunciation-engine.js
-          node --check pronunciation-feedback.js
-          node --check pronunciation-analysis.js
-          node --check pronunciation-studio.js
-      - name: Run assessment and feedback tests
-        run: node --test tests/pronunciation-*.test.mjs
-
-  generate-and-validate-targets:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check out pinned Pronunciada frontend
-        uses: actions/checkout@v4
-        with:
-          repository: moglearn/pronunciada
-          ref: 8f449b5eac5546f29ae0bfd5462209bdc1b7a4e0
-          path: .tools/pronunciada
-      - name: Install pinned target generator
-        run: python -m pip install -e .tools/pronunciada
-      - name: Generate and validate fixed English targets
-        run: |
-          python scripts/generate-pronunciation-targets.py --upstream-dir .tools/pronunciada
-          python -c "import json; d=json.load(open('pronunciation-targets/en.json', encoding='utf-8')); assert len(d)==3; print('Generated', len(d), 'English targets')"
-      - name: Upload generated target pack for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: nativebeats-pronunciation-targets-en
-          path: pronunciation-targets/en.json
-          if-no-files-found: error
-          retention-days: 7
-
-  build-local-pronunciada-runtime:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check out pinned Pronunciada source
-        uses: actions/checkout@v4
-        with:
-          repository: moglearn/pronunciada
-          ref: 8f449b5eac5546f29ae0bfd5462209bdc1b7a4e0
-          path: .tools/pronunciada
-      - name: Install Python scoring and bundle tools
-        run: python -m pip install -e .tools/pronunciada
-      - name: Set up pinned Emscripten SDK
-        uses: emscripten-core/setup-emsdk@v15
-        with:
-          version: 4.0.23
-      - name: Export the pinned q4 scoring model and English bundle
-        run: |
-          mkdir -p "$RUNNER_TEMP/pronunciada-models"
-          python .tools/pronunciada/scripts/export_sherpa_onnx.py --out "$RUNNER_TEMP/pronunciada-models" --scoring
-          python .tools/pronunciada/scripts/export_cpp_bundle.py --lang en --out "$RUNNER_TEMP/pronunciada-models"
-      - name: Build the single-thread browser WebAssembly runtime
-        run: bash .tools/pronunciada/cpp/build-wasm-simd.sh
-      - name: Package same-origin English assessment assets with notices
-        run: |
-          set -euo pipefail
-          OUT=".package/vendor/pronunciada"
-          WASM=".tools/pronunciada/cpp/build-wasm-simd/install/bin/wasm"
-          MODELS="$RUNNER_TEMP/pronunciada-models"
-          mkdir -p "$OUT/en"
-          cp "$WASM/pronunciada-wasm-main.js" "$OUT/"
-          cp "$WASM/pronunciada-wasm-main.wasm" "$OUT/"
-          cp ".tools/pronunciada/cpp/wasm/pronunciada.js" "$OUT/"
-          cp "$MODELS/model.q4.scoring.onnx" "$OUT/en/model.onnx"
-          cp "$MODELS/pronunciada-en.bin" "$OUT/en/"
-          cp ".tools/pronunciada/LICENSE" "$OUT/"
-          cp ".tools/pronunciada/NOTICE" "$OUT/"
-          cp ".tools/pronunciada/pronunciada/data/lex/LICENSE.txt" "$OUT/CMUDICT-LICENSE.txt"
-          cp ".tools/pronunciada/docs/LICENSING.md" "$OUT/"
-          cp "$MODELS/MODEL_CARD.md" "$OUT/en/"
-          cp "$MODELS/manifest.json" "$OUT/en/model-manifest.json"
-          (cd "$OUT" && sha256sum pronunciada.js pronunciada-wasm-main.js pronunciada-wasm-main.wasm en/model.onnx en/pronunciada-en.bin > SHA256SUMS)
-          test -s "$OUT/pronunciada.js"
-          test -s "$OUT/pronunciada-wasm-main.js"
-          test -s "$OUT/pronunciada-wasm-main.wasm"
-          test -s "$OUT/en/model.onnx"
-          test -s "$OUT/en/pronunciada-en.bin"
-          du -h "$OUT" "$OUT/en/"*
-      - name: Upload pinned local runtime for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: nativebeats-pronunciada-runtime-en
-          path: .package/vendor/
-          if-no-files-found: error
-          retention-days: 7
-
-  commit-generated-target-pack:
-    if: github.event_name == 'push'
-    needs: [generate-and-validate-targets, build-local-pronunciada-runtime]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-      - name: Download generated English targets
-        uses: actions/download-artifact@v4
-        with:
-          name: nativebeats-pronunciation-targets-en
-          path: .generated
-      - name: Download built local runtime assets
-        uses: actions/download-artifact@v4
-        with:
-          name: nativebeats-pronunciada-runtime-en
-          path: .generated/runtime
-      - name: Commit generated targets and runtime assets to this feature branch
-        run: |
-          set -euo pipefail
-          mkdir -p pronunciation-targets vendor/pronunciada
-          cp .generated/en.json pronunciation-targets/en.json
-          test -f .generated/runtime/pronunciada/pronunciada.js
-          rm -rf vendor/pronunciada
-          mkdir -p vendor/pronunciada
-          cp -R .generated/runtime/pronunciada/. vendor/pronunciada/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -z "$(git status --porcelain -- pronunciation-targets/en.json vendor/pronunciada)" ]; then
-            echo "Generated targets and local runtime assets are unchanged."
-            exit 0
-          fi
-          git add pronunciation-targets/en.json vendor/pronunciada
-          git commit -m "Add pinned local Pronunciada runtime and English targets"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          ! grep -q "pronunciation-analysis.js" index.html
+          ! grep -q "Try & analyse" index.html pronunciation-studio.js
+          ! grep -q "ps-pronunciation-analysis" index.html pronunciation-studio.js
+          grep -q '"/θ/"' pronunciation-studio.js

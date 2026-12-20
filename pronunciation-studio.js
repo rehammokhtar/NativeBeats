@@ -20,15 +20,15 @@ const lessons = {
     focus: "/ð/",
     tip: "Use the same tongue position as /θ/, but turn your voice on. Feel vibration in your throat.",
     ar: "نفس مكان اللسان في /θ/، لكن شغّلي صوتك وحسي باهتزاز في الحنجرة.",
-    pair: "then — ten",
-    pairTip: "Listen to the first sound only: /ð/ in then is a voiced, continuous TH; /t/ in ten is a short stop made with the tongue behind the upper teeth.",
+    pair: "then /ðen/ — den /den/",
+    pairTip: "The first sound changes: /ð/ is a voiced dental fricative; /d/ is a voiced stop made with the tongue at the ridge behind the upper teeth.",
     sentence: "I think this is the right thing to do."
   },
   right: {
     word: "right",
     ipa: { ssbe: "/raɪt/", ga: "/ɹaɪt/" },
-    sounds: ["/r/ or /ɹ/", "/aɪ/", "/t/"],
-    focus: "/r/ or /ɹ/",
+    sounds: ["/r/", "/aɪ/", "/t/"],
+    focus: "/r/",
     tip: "Keep the tongue clear of the roof of the mouth. Use a smooth approximant, not a rolled or tapped R. The exact tongue shape can vary.",
     ar: "خلي اللسان من غير رفرفة أو دحرجة. صوت الـ R الإنجليزي انسيابي، وشكل اللسان ممكن يختلف من شخص للتاني.",
     pair: "right /raɪt/ — light /laɪt/",
@@ -42,15 +42,15 @@ const lessons = {
     focus: "/ŋ/",
     tip: "Make the final sound at the back of the tongue, as in sing. Do not add a separate hard /g/ after it.",
     ar: "اعملي الصوت من آخر اللسان زي sing، من غير ما تضيفي /g/ واضحة بعده.",
-    pair: "sing /sɪŋ/ — singer /ˈsɪŋə/",
-    pairTip: "The /ŋ/ sound can finish a word by itself. In singer, it does not need an extra /g/ sound.",
+    pair: "singer — finger",
+    pairTip: "In singer, /ŋ/ is followed directly by the next vowel. In finger, many standard pronunciations include a /ɡ/ after /ŋ/.",
     sentence: "I think this is the right thing to do."
   },
   do: {
     word: "do",
     ipa: { ssbe: "/duː/", ga: "/du/" },
-    sounds: ["/d/", "/uː/ or /u/"],
-    focus: "/uː/ or /u/",
+    sounds: ["/d/", "/u/"],
+    focus: "/u/",
     tip: "Keep the vowel smooth and sustained enough to stay clear. Avoid turning it into two separate vowel sounds.",
     ar: "خلي صوت الحركة ناعم وواضح من غير ما يتحول لصوتين منفصلين.",
     pair: "fool /fuːl/ — full /fʊl/",
@@ -66,47 +66,47 @@ const soundExamples = {
   "/ŋ/": ["sing", "ring", "thing"],
   "/k/": ["cat", "key", "back"],
   "/s/": ["see", "sun", "mess"],
-  "/r/ or /ɹ/": ["red", "right", "around"],
+  "/r/": ["red", "right", "around"],
   "/aɪ/": ["my", "time", "light"],
   "/t/": ["tea", "take", "stop"],
   "/d/": ["day", "do", "made"],
-  "/uː/ or /u/": ["food", "blue", "do"]
+  "/u/": ["food", "blue", "do"]
 };
 
 const contrastWords = {
   think: ["think", "sink", "think", "sink"],
-  this: ["then", "ten", "then", "ten"],
+  this: ["then", "den", "then", "den"],
   right: ["right", "light", "right", "light"],
-  thing: ["thing", "sing", "thing", "sing"],
+  thing: ["singer", "finger", "singer", "finger"],
   do: ["fool", "full", "fool", "full"]
 };
 
 const phonemeHelp = {
-  "/θ/": ["Voiceless dental fricative", "Tongue gently between the teeth; steady airflow; no vocal-fold vibration.", "ث is a useful listening comparison for some learners, but English /θ/ still needs its own practice."],
+  "/θ/": ["Voiceless dental fricative", "Place the tongue tip lightly between or just against the upper front teeth. Let air pass continuously; do not vibrate the vocal folds.", "صوت الثاء في العربية الفصحى ممكن يساعدك تسمعي الصوت، لكن نطق /θ/ الإنجليزي محتاج تدريب لوحده."],
   "/ð/": ["Voiced dental fricative", "Same general tongue placement as /θ/, with vocal-fold vibration.", "حافظي على نفس مكان اللسان وشغّلي اهتزاز الصوت."],
-  "/ɪ/": ["Near-close front vowel", "Relax the jaw and keep the vowel short and relaxed, as in ship.", "حركة قصيرة ومرتاحة؛ قارني ship بـ sheep."],
+  "/ɪ/": ["Near-close near-front unrounded vowel", "Keep the tongue toward the front, with a relaxed jaw and lips. The vowel is shorter and more relaxed than /iː/ in see; quality matters as well as duration.", "خلي اللسان لقدّام والفك والشفايف مرتاحين. الصوت أقصر وأقل شدًّا من /iː/ في see؛ الفرق مش في المدة بس."],
   "/ŋ/": ["Velar nasal", "Raise the back of the tongue toward the soft palate. Let the sound continue through the nose.", "الصوت من آخر اللسان زي sing، من غير /g/ إضافية."],
   "/k/": ["Voiceless velar stop", "Close the back of the tongue against the soft palate, then release the air.", "اقفلي مجرى الهوا بآخر اللسان ثم افتحيه."],
   "/s/": ["Voiceless alveolar fricative", "Keep the tongue behind the teeth and make a narrow stream of air.", "اللسان خلف السنان والهوا يطلع في مجرى رفيع."],
-  "/r/ or /ɹ/": ["English approximant R", "Use a smooth tongue shape without rolling or tapping. British SSBE is usually non-rhotic; American GA is rhotic.", "صوت R انسيابي، مش راء ملفوفة أو مكررة."],
+  "/r/": ["English R (usually [ɹ])", "Use a smooth approximant, not an Arabic-style tap or trill. The tongue may be bunched or slightly curled; it does not need one fixed shape. General American is usually rhotic; SSBE is usually non-rhotic outside linking contexts.", "اعملي R انسيابية من غير خبطة أو رفرفة زي الراء العربية. شكل اللسان ممكن يكون متجمع أو طرفه مرفوع بسيط؛ مفيش وضع واحد إجباري. الأمريكي غالبًا بينطق R في آخر المقطع، والبريطاني SSBE غالبًا لا."],
   "/aɪ/": ["Diphthong", "Start open and glide smoothly toward /ɪ/ without inserting a pause.", "ابدئي بصوت مفتوح وانقلي اللسان بسلاسة ناحية /ɪ/."],
   "/t/": ["Voiceless alveolar stop", "Touch the ridge just behind the upper teeth, then release. Realizations vary by accent and context.", "طرف اللسان يلمس المنطقة خلف السنان العليا ثم يطلق الصوت."],
   "/d/": ["Voiced alveolar stop", "Use the same general tongue contact as /t/, with vocal-fold vibration.", "نفس مكان /t/ تقريباً، لكن مع اهتزاز الصوت."],
-  "/uː/ or /u/": ["Close back rounded vowel", "Round the lips gently and keep the vowel steady. The exact quality differs by accent and speaker.", "دوّري الشفايف برفق وحافظي على الحركة ثابتة."]
+  "/u/": ["FOOD vowel (SSBE /uː/, GA /u/)", "Keep the back of the tongue high and round the lips gently. SSBE is commonly transcribed /uː/ and General American /u/; this is not only a long-versus-short difference.", "ارفعي مؤخرة اللسان ودوّري الشفايف برفق. في SSBE غالبًا بتتكتب /uː/، وفي الأمريكي /u/؛ الفرق مش مجرد صوت طويل وقصير."]
 };
 
 const soundLabels = {
-  "/θ/": "TH · think",
-  "/ð/": "TH · this",
-  "/ɪ/": "short I · ship",
-  "/ŋ/": "NG · sing",
-  "/k/": "K · cat",
-  "/s/": "S · sun",
-  "/r/ or /ɹ/": "English R · red",
-  "/aɪ/": "I vowel · my",
-  "/t/": "T · tea",
-  "/d/": "D · day",
-  "/uː/ or /u/": "OO vowel · food"
+  "/θ/": "TH · /θ/ · think",
+  "/ð/": "TH · /ð/ · this",
+  "/ɪ/": "short I · /ɪ/ · ship",
+  "/ŋ/": "NG · /ŋ/ · sing",
+  "/k/": "K · /k/ · cat",
+  "/s/": "S · /s/ · sun",
+  "/r/": "English R · /r/ · red",
+  "/aɪ/": "I vowel · /aɪ/ · my",
+  "/t/": "T · /t/ · tea",
+  "/d/": "D · /d/ · day",
+  "/u/": "OO vowel · /u/ · food"
 };
 
 let accent = "ssbe";
@@ -119,7 +119,7 @@ let reviewSounds = [];
 try {
   const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
   practiceHistory = Array.isArray(saved.events) ? saved.events : [];
-  reviewSounds = Array.isArray(saved.review) ? saved.review : [];
+  reviewSounds = Array.isArray(saved.review) ? saved.review.map(item => ({ ...item, sound: item.sound === "/r/ or /ɹ/" ? "/r/" : item.sound === "/uː/ or /u/" ? "/u/" : item.sound })) : [];
 } catch { /* Keep the studio usable if local storage is unavailable. */ }
 
 function savePracticeHistory() {
@@ -198,14 +198,16 @@ style.textContent = `
 #pronunciation-studio .ps-token{font:inherit;font-size:inherit;border:0;border-radius:7px;background:transparent;color:var(--ink);padding:2px 4px;cursor:pointer}
 #pronunciation-studio .ps-token.strong{font-weight:900;color:var(--blue);background:var(--blue2)}
 #pronunciation-studio .ps-token.weak{color:var(--muted);font-size:.9em}
+#pronunciation-studio .ps-token.lesson{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+#pronunciation-studio .ps-token.context{cursor:default;opacity:.82}
 #pronunciation-studio .ps-note{font-size:13px;color:var(--muted);margin-top:10px}
 #pronunciation-studio .ps-select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 #pronunciation-studio .ps-articulation{margin-top:12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
 #pronunciation-studio .ps-articulation ol{padding-left:22px;margin:8px 0}
-#pronunciation-studio .ps-visual{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,1.1fr);gap:12px;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-#pronunciation-studio .ps-visual svg{width:100%;max-width:250px;color:var(--muted)}
-#pronunciation-studio .ps-visual p{margin:4px 0}
-@media(max-width:430px){#pronunciation-studio .ps-visual{grid-template-columns:1fr}}
+
+
+
+@media(max-width:430px){}
 #pronunciation-studio .ps-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 #pronunciation-studio .ps-legend span{display:inline-flex;align-items:center;gap:5px}
 #pronunciation-studio .ps-dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:#e98b91}
@@ -225,7 +227,7 @@ document.head.append(style);
 root.innerHTML = `
   <div class="ps-card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <div><b>Choose your pronunciation model</b><div class="hint" style="margin:2px 0">Use one reference consistently for speaking practice.</div></div>
+      <div><b>Choose your accent reference</b><div class="hint" style="margin:2px 0">Choose which pronunciation system the IPA uses. Your device may not have a matching reference voice.</div></div>
       <select class="ps-select" id="ps-accent" aria-label="Pronunciation model">
         <option value="ssbe">British · SSBE</option>
         <option value="ga">American · General American</option>
@@ -235,7 +237,7 @@ root.innerHTML = `
   <div class="ps-grid">
     <div class="ps-card">
       <h3 style="margin-top:0">1. Tap a word in the sentence</h3>
-      <p class="hint">This is a guided practice example, not a live pronunciation score.</p>
+      <p class="hint">Underlined words have individual lessons. The other words are here only to show the sentence context.</p>
       <div class="ps-stress" id="ps-sentence"></div>
       <div class="ps-words" id="ps-word-list"></div>
       <div class="ps-controls">
@@ -260,14 +262,11 @@ root.innerHTML = `
       <span><i class="ps-dot" style="background:#20a58d"></i> Linking (‿)</span>
       <span><i class="ps-dot" style="background:#9aa3af"></i> Weak form</span>
     </div>
-    <p style="margin-bottom:6px"><b>Read it this way:</b></p>
-    <div class="ps-reading" style="font-size:20px;font-weight:750;letter-spacing:.02em">I <span class="ps-main">THINK</span> this <span class="ps-link">iz</span> thuh <span class="ps-main">RIGHT THING</span> tuh <span class="ps-main">DO</span>.</div>
-    <p class="hint" style="margin-top:6px">“iz”, “thuh” and “tuh” are simple reading hints for the reduced words—not new spellings to memorize. For both accents, pronounce the first sound in THINK and THING with your tongue lightly between your teeth. In THIS, use the same tongue position but turn your voice on.</p>
-    <div class="ps-controls"><button id="ps-chunk-play">▶ Hear connected sentence</button><button class="alt" id="ps-chunk-slow">🐢 Hear slowly</button></div>
+    <p class="hint" style="margin-top:6px">In this sentence, “the” is usually weak /ðə/ before RIGHT, and “to” is usually weak /tə/ before DO. The exact rhythm changes with emphasis.</p>
+    <p class="ps-note">Use the sentence playback controls in step 1 to hear this example.</p>
     <div class="ps-note">Blue = stronger beat. The arrow shows where to link the words smoothly; do not add an extra sound. These are teaching cues, not measured stress results.</div>
   </div>
   <div class="ps-note">Word and sound-example playback use your device's English text-to-speech voice. The sound button plays real words containing the selected sound; it does not claim to produce a studio-recorded isolated phoneme. No learner audio is uploaded or saved by this demo.</div>
-  <div id="ps-pronunciation-analysis"></div>
   <div id="ps-practice-history" aria-live="polite"></div>
 `;
 
@@ -326,36 +325,15 @@ function articulationGuide(sound) {
   return guides[sound] || ["Articulation guide", "Use the written cue and listen to the example words."];
 }
 
-function articulationVisual(sound) {
-  const [place, action] = articulationGuide(sound);
-  const dental = sound === "/θ/" || sound === "/ð/";
-  const velar = sound === "/ŋ/" || sound === "/k/";
-  const alveolar = ["/s/", "/t/", "/d/"].includes(sound);
-  const marker = dental ? [78,86] : velar ? [166,91] : alveolar ? [104,98] : [128,106];
-  return `
-    <div class="ps-visual" role="img" aria-label="Simplified side-view mouth schematic. ${escapeHTML(place)}. ${escapeHTML(action)}">
-      <svg viewBox="0 0 250 150" aria-hidden="true">
-        <path d="M18 28 Q95 2 192 32 Q226 47 229 77" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-        <path d="M28 30 L28 70 L55 70 L55 52 L76 52 L76 70 L94 70" fill="none" stroke="currentColor" stroke-width="3"/>
-        <path d="M94 70 Q130 73 166 65 Q199 58 222 75" fill="none" stroke="currentColor" stroke-width="3"/>
-        <path d="M35 112 Q80 90 126 105 Q157 114 185 95" fill="none" stroke="currentColor" stroke-width="3"/>
-        <path d="M35 112 Q75 80 105 98 Q129 110 150 107" fill="none" stroke="#d97757" stroke-width="9" stroke-linecap="round"/>
-        <path d="M35 112 Q75 80 105 98 Q129 110 150 107" fill="none" stroke="#d97757" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="${marker[0]}" cy="${marker[1]}" r="8" fill="#ffd23f" stroke="#10142e" stroke-width="2"/>
-        <path d="M${marker[0]} ${marker[1]} L${Math.min(marker[0]+28,218)} ${Math.max(marker[1]-26,14)}" stroke="#1d3bdb" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
-        <text x="14" y="143" font-size="10" fill="currentColor">Tongue</text>
-        <text x="155" y="20" font-size="10" fill="currentColor">Palate</text>
-      </svg>
-      <div><b>${escapeHTML(place)}</b><p class="ps-note">${escapeHTML(action)}</p></div>
-    </div>`;
-}
 function renderSentence() {
   const tokens = [
     ["I","weak"],["think","strong"],["this","weak"],["is","weak"],["the","weak"],
     ["right","strong"],["thing","strong"],["to","weak"],["do","strong"]
   ];
   document.getElementById("ps-sentence").innerHTML = tokens.map(([word, weight]) =>
-    `<button class="ps-token ${weight}" data-word="${word}" aria-label="Learn ${word}">${word}</button>`
+    lessons[word]
+      ? `<button type="button" class="ps-token ${weight} lesson" data-word="${word}" aria-label="Open ${word} lesson">${word}</button>`
+      : `<span class="ps-token ${weight} context" aria-label="${word}, sentence context">${word}</span>`
   ).join(" ");
   document.getElementById("ps-word-list").innerHTML = Object.keys(lessons).map(word =>
     `<button class="ps-word" data-word="${word}" aria-pressed="${word===selectedWord}">${word}</button>`
@@ -366,45 +344,43 @@ function renderWordCard() {
   const lesson = lessons[selectedWord];
   const card = document.getElementById("ps-word-card");
   const ipa = lesson.ipa[accent];
-  const help = phonemeHelp[selectedSound] || ["Speech sound", "Listen carefully and practise the sound in the word.", "اسمعي الصوت وتمرني عليه داخل الكلمة."];
+  const accentName = accent === "ssbe" ? "British · SSBE" : "American · General American";
+  const help = phonemeHelp[selectedSound] || ["Speech sound", "Listen to the example words and practise the sound in the selected word.", "اسمعي أمثلة الكلمات واتمرني على الصوت داخل الكلمة المختارة."];
   card.innerHTML = `
-    <div class="hint" style="margin:0">Selected word · Guided learning</div>
+    <div class="hint" style="margin:0">Word lesson</div>
     <h3 style="font-size:28px;margin:4px 0">${escapeHTML(lesson.word)}</h3>
-    <details style="margin:6px 0"><summary class="hint" style="cursor:pointer">Show phonetic symbols (optional)</summary><div class="ps-ipa">${escapeHTML(ipa)}</div></details>
-    <div class="hint" style="margin:4px 0">Tap any sound to hear real example words immediately and see how to form it. The examples are listening models, not a synthetic isolated phoneme recording.</div>
+    <div class="ps-ipa" aria-label="Word IPA">${escapeHTML(ipa)}</div>
+    <div class="ps-note">Word IPA · ${escapeHTML(accentName)}</div>
+    <div class="hint" style="margin:12px 0 4px">Sounds in this word. Choose one to see its symbol and articulation guidance.</div>
     <div class="ps-sounds">${lesson.sounds.map(sound =>
-      `<button class="ps-sound" data-sound="${escapeHTML(sound)}" aria-pressed="${sound===selectedSound}">${escapeHTML(soundLabels[sound] || sound)}</button>`
+      `<button type="button" class="ps-sound" data-sound="${escapeHTML(sound)}" aria-pressed="${sound===selectedSound}">${escapeHTML(soundLabels[sound] || sound)}</button>`
     ).join("")}</div>
-    <div class="ps-card" style="margin-top:8px;background:var(--bg)">
-      <b>${escapeHTML(selectedSound)}</b> · ${escapeHTML(help[0])}
-      <p>${escapeHTML(selectedSound===lesson.focus ? lesson.tip : help[1])}</p>
-      <p class="ar">${escapeHTML(selectedSound===lesson.focus ? lesson.ar : help[2])}</p>
-      <div class="ps-articulation">
-        <b>How to make this sound</b>
-        <ol><li>${escapeHTML(help[1])}</li><li>Say the example word slowly, then repeat it at normal speed.</li></ol>
-        ${articulationVisual(selectedSound)}
-        <div class="ps-note">Simplified learning schematic—not an anatomical or exact-to-scale diagram. It explains the general place and movement for the selected sound; it does not assess your own mouth position.</div>
-      </div>
-    </div>
-    <div class="ps-card" style="margin-top:8px;background:var(--bg)">
-      <b>Try this contrast</b>
+    <section class="ps-articulation" aria-live="polite">
+      <b>Selected sound: <span class="ps-ipa">${escapeHTML(selectedSound)}</span></b>
+      <p><b>${escapeHTML(help[0])}</b></p>
+      <p>${escapeHTML(help[1])}</p>
+      <p class="ar">${escapeHTML(help[2])}</p>
+    </section>
+    <section class="ps-card" style="margin-top:10px;background:var(--bg)">
+      <b>Listen to examples</b>
+      <p class="hint">These are complete spoken words that contain the sound, not an isolated phoneme recording.</p>
+      <p><b>Try this contrast</b></p>
       <p>${escapeHTML(lesson.pair)}</p>
       <p class="hint">${escapeHTML(lesson.pairTip)}</p>
-    </div>
+    </section>
     <div class="ps-controls">
-      <button class="alt" id="ps-review-toggle">${reviewSounds.some(item => item.sound === selectedSound) ? "✓ Added to review" : "＋ Mark for review"}</button>
-      <button id="ps-sound-play">🔊 Hear example words</button>
-      <button id="ps-word-play">▶ Hear word</button>
-      <button class="alt" id="ps-word-slow">🐢 Slow word</button>
-      <button class="alt" id="ps-pair-play">⇄ Hear contrast</button>
-      <button class="alt" id="ps-sentence-context">↗ Hear in sentence</button>
+      <button type="button" class="alt" id="ps-review-toggle">${reviewSounds.some(item => item.sound === selectedSound) ? "✓ Added to review" : "＋ Mark for review"}</button>
+      <button type="button" id="ps-sound-play">🔊 Hear example words</button>
+      <button type="button" id="ps-word-play">▶ Hear word</button>
+      <button type="button" class="alt" id="ps-word-slow">🐢 Slow word</button>
+      <button type="button" class="alt" id="ps-pair-play">⇄ Hear contrast</button>
+      <button type="button" class="alt" id="ps-sentence-context">↗ Hear in sentence</button>
     </div>
-    <div class="ps-note">No detected error is shown here. A live assessment result will appear only after a validated engine is connected.</div>
+    <div class="ps-note">This studio teaches with example words and sentences. It does not record or score your speech.</div>
   `;
   card.querySelectorAll("[data-sound]").forEach(button => button.addEventListener("click", () => {
     selectedSound = button.dataset.sound;
     renderWordCard();
-    // The tap itself is the listening action: play real example words, never IPA text.
     logPractice("Sound selected");
     speakSoundExamples(selectedSound);
   }));
@@ -429,13 +405,6 @@ root.addEventListener("click", event => {
   if (target) selectWord(target.dataset.word);
 });
 
-// Keep only the practice focus metadata in the existing on-device history.
-// The assessment module never sends or stores microphone audio.
-document.addEventListener("nativebeats:pronunciation-analysis-focus", event => {
-  const item = event.detail || {};
-  logPractice("Assessment focus", item.sound || selectedSound, item.word || selectedWord);
-});
-
 document.getElementById("ps-accent").addEventListener("change", event => {
   accent = event.target.value;
   renderWordCard();
@@ -443,8 +412,6 @@ document.getElementById("ps-accent").addEventListener("change", event => {
 });
 document.getElementById("ps-sentence-play").onclick = () => speak("I think this is the right thing to do.", 0.92);
 document.getElementById("ps-sentence-slow").onclick = () => speak("I think this is the right thing to do.", 0.52);
-document.getElementById("ps-chunk-play").onclick = () => speak("I think this is the right thing to do.", 0.92);
-document.getElementById("ps-chunk-slow").onclick = () => speak("I think this is the right thing to do.", 0.50);
 
 
 
