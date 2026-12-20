@@ -228,8 +228,9 @@ async function analyseBlob(blob) {
   startButton.disabled = true;
   stopButton.disabled = true;
   setStatus("Analysing your attempt locally…");
+  let decoded = null;
   try {
-    const decoded = await decodeAudioBlobToMono16k(blob);
+    decoded = await decodeAudioBlobToMono16k(blob);
     const assessed = await engine.assess({
       audio: decoded.samples,
       target: selected.target,
@@ -238,11 +239,14 @@ async function analyseBlob(blob) {
     const feedback = buildPronunciationFeedback(assessed);
     renderFeedback(feedback);
     setStatus("Analysis complete. Review the suggested practice steps below.");
-    decoded.samples.fill(0);
   } catch (error) {
     setStatus("We could not analyse this attempt. Try again with a clear, short recording.");
     resultBox.replaceChildren(makeNode("p", "pa-small", error?.message || "The local assessment could not complete."));
   } finally {
+    // Zero the transient PCM buffer even when decoding, scoring or rendering fails.
+    decoded?.samples?.fill(0);
+    decoded = null;
+    blob = null;
     analysing = false;
     startButton.disabled = !engine || !!recorder;
     stopButton.disabled = true;
