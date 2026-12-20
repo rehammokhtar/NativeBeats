@@ -6,6 +6,7 @@ on:
       - "index.html"
       - "pronunciation-studio.js"
       - "lesson-ai-practice.js"
+      - "sw.js"
       - ".github/workflows/pronunciation-analysis-check.yml"
   push:
     branches: [feature/pronunciation-analysis-feedback]
@@ -13,6 +14,7 @@ on:
       - "index.html"
       - "pronunciation-studio.js"
       - "lesson-ai-practice.js"
+      - "sw.js"
       - ".github/workflows/pronunciation-analysis-check.yml"
 
 permissions:
@@ -48,6 +50,11 @@ jobs:
           const checks = [
             ['AI Coach destination', html.includes('id="p-coach"')],
             ['generic lesson AI action', html.includes('id="lessonAiCoachBtn"')],
+            ['Reading passage AI action', html.includes('id="rdAiCoachBtn"')],
+            ['word-family lesson AI action', html.includes('id="wfAiCoachBtn"')],
+            ['everyday-English lesson AI action', html.includes('id="workAiCoachBtn"')],
+            ['scene-based lesson AI action', html.includes('id="scAiCoach"')],
+            ['shadowing lesson AI action', html.includes('id="shAiCoach"')],
             ['AI bridge without exposing API key', html.includes('window.NativeBeatsAI = {') && !html.includes('getKey:')],
             ['Pronunciation Studio AI action', studio.includes('id="ps-ai-coach"')],
             ['shared lesson coaching event', coach.includes('nativebeats:ai-practice')],
