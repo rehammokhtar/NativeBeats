@@ -69,3 +69,32 @@ jobs:
           path: pronunciation-targets/en.json
           if-no-files-found: error
           retention-days: 7
+
+  commit-generated-target-pack:
+    if: github.event_name == 'push'
+    needs: generate-and-validate-targets
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Download generated English targets
+        uses: actions/download-artifact@v4
+        with:
+          name: nativebeats-pronunciation-targets-en
+          path: .generated
+      - name: Commit the generated target pack to this feature branch
+        run: |
+          mkdir -p pronunciation-targets
+          cp .generated/en.json pronunciation-targets/en.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- pronunciation-targets/en.json; then
+            echo "Generated target pack is unchanged."
+            exit 0
+          fi
+          git add pronunciation-targets/en.json
+          git commit -m "Add generated Pronunciada English phrase targets"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
