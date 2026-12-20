@@ -460,8 +460,8 @@ body.show-ar .ar-peek{display:none}
 
 <section class="panel" id="p-pronunciation">\n  <h2>🗣️ Pronunciation Studio</h2>\n  <p class="hint">Tap a word to learn its sounds, practise it, then bring it back into a natural sentence.</p>\n  <p class="ar">اضغطي على أي كلمة عشان تتعلمي أصواتها، وتتدربي عليها، وبعدين ترجعي تستخدميها في جملة طبيعية.</p>\n  <div id="pronunciation-studio"></div>\n</section>\n\n<section class="panel" id="p-voice">
   <h2>Voice training</h2>
-  <p class="hint">Your voice is a muscle. Warm up, breathe, and record yourself. Hearing your own voice is how pronunciation coaches train people.</p>
-  <p class="ar">صوتك عضلة. سخّني، واتنفسي صح، وسجلي نفسك. إنك تسمعي صوتك هي الطريقة اللي مدربين النطق بيستخدموها.</p>
+  <p class="hint">Your voice is a muscle. Warm up, breathe, and practise speaking clearly with guided examples.</p>
+  <p class="ar">صوتك عضلة. سخّني، واتنفسي صح، واتدرّبي على النطق الواضح مع الأمثلة الموجّهة.</p>
   <div class="card">
     <h3>1. Warm up (1 minute)</h3>
     <ol class="steps">
@@ -595,7 +595,7 @@ body.show-ar .ar-peek{display:none}
     <h3>🔊 Voice</h3>
     <label for="vSel">English voice</label><select class="t" id="vSel"></select>
     <div class="row"><button class="b alt" id="vTest">▶ Test voice</button></div>
-    <p class="note">Few voices? On Android: Settings → Text-to-speech → install English (US) and English (UK). Use Chrome for the microphone.</p>
+    <p class="note">Few voices? On Android: Settings → Text-to-speech → install English (US) and English (UK). Use a device with English text-to-speech voices installed.</p>
     <p class="note ar">لو الأصوات قليلة: على أندرويد افتحي الإعدادات، وبعدين "تحويل النص إلى كلام"، ونزّلي English (US) و English (UK). واستخدمي Chrome عشان المايك.</p>
   </div>
   <div class="card">
@@ -1209,8 +1209,8 @@ function openLesson(k,i){curLesson=k+i;try{localStorage.setItem("soundnative_las
   <div class="card why"><h3>Why it happens</h3>${bi(l.why)}</div>
   ${l.tip?`<div class="card"><h3>💡 Coach's tip</h3>${bi(l.tip)}</div>`:""}
   ${l.pairs?`<h3>Hear the difference</h3><p class="hint">Tap each word. Then try saying both.</p><p class="ar">دوسي على كل كلمة، وبعدين جربي تقولي الاتنين.</p><div class="pairs">${l.pairs.map(p=>`<div class="pair"><button data-say="${esc(p[0])}" data-rate="0.8">${esc(p[0])}</button><button data-say="${esc(p[1])}" data-rate="0.8">${esc(p[1])}</button></div>`).join("")}</div>`:""}
-  <h3>Listen, record, compare</h3>
-  <p class="hint">🐢 slow → ▶ native → ● record yourself → ▶ hear yourself → 🎙 check.</p>
+  <h3>Listen and practise</h3>
+  <p class="hint">🐢 slow → ▶ native → repeat aloud → notice stress and linking.</p>
   ${l.ex.map(x=>`<div class="ex"><div class="ex-t">${sylHTML(x[0])}</div>${x[1]?`<div class="sl">sounds like: <b>${esc(x[1])}</b></div>`:""}${x[2]?`<p class="ar">${esc(x[2])}</p>`:""}${pw(x[0])}</div>`).join("")}
   ${l.quiz!=="none"?`<h3>Quick test</h3><div class="quiz" id="quiz-${k}"></div>`:""}
   <div class="row" style="margin-top:20px"><button class="b sun" data-done="${k}:${i}">${S.done[k+i]?"✓ Done":"✓ Mark lesson done (+20 XP)"}</button>${i+1<KIND[k].length?`<button class="b alt" data-open="${k}:${i+1}">Next lesson →</button>`:""}</div>`;

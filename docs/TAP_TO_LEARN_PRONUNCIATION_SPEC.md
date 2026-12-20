@@ -1,3 +1,5 @@
+> **Superseded notice (December 2026):** This document describes an earlier recording-based assessment proposal. It is retained only as historical background and is **not the current NativeBeats implementation plan**. The approved current direction keeps AI Coaching as a core feature, uses device-native speech for listening, separates Adult and Kids experiences, and removes learner audio recording, microphone-based pronunciation scoring, and audio comparison. Do not implement the recording, assessment-provider, or microphone workflow described below without a new explicit product decision.
+
 # NativeBeats — Tap-to-Learn Pronunciation & Connected Speech
 
 Status: Product/engineering specification  
