@@ -267,6 +267,7 @@ root.innerHTML = `
     <div class="ps-note">Blue = stronger beat. The arrow shows where to link the words smoothly; do not add an extra sound. These are teaching cues, not measured stress results.</div>
   </div>
   <div class="ps-note">Word and sound-example playback use your device's English text-to-speech voice. The sound button plays real words containing the selected sound; it does not claim to produce a studio-recorded isolated phoneme. No learner audio is uploaded or saved by this demo.</div>
+  <div id="ps-pronunciation-analysis"></div>
   <div id="ps-practice-history" aria-live="polite"></div>
 `;
 
@@ -426,6 +427,13 @@ function selectWord(word) {
 root.addEventListener("click", event => {
   const target = event.target.closest("[data-word]");
   if (target) selectWord(target.dataset.word);
+});
+
+// Keep only the practice focus metadata in the existing on-device history.
+// The assessment module never sends or stores microphone audio.
+document.addEventListener("nativebeats:pronunciation-analysis-focus", event => {
+  const item = event.detail || {};
+  logPractice("Assessment focus", item.sound || selectedSound, item.word || selectedWord);
 });
 
 document.getElementById("ps-accent").addEventListener("change", event => {
