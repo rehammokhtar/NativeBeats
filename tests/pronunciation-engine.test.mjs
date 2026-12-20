@@ -11,6 +11,8 @@ const validTarget = {
   words: [{
     text: "ship",
     char_span: [0, 4],
+    uncertain: false,
+    oov: false,
     syllables: [{
       text: "ship",
       stress: 1,
@@ -26,7 +28,7 @@ const validTarget = {
   }]
 };
 
-test("accepts a valid Pronunciada English target", () => {
+test("accepts a generated Pronunciada English target with current metadata", () => {
   assert.equal(validatePronunciadaTarget(validTarget), validTarget);
 });
 
@@ -38,10 +40,28 @@ test("rejects a non-English target in the first pilot", () => {
   assert.throws(() => validatePronunciadaTarget({ ...validTarget, lang: "ar" }), /English/);
 });
 
+test("requires the generated uncertain and out-of-vocabulary flags", () => {
+  const target = structuredClone(validTarget);
+  delete target.words[0].uncertain;
+  assert.throws(() => validatePronunciadaTarget(target), /uncertain and oov flags/);
+});
+
+test("requires a valid word character span", () => {
+  const target = structuredClone(validTarget);
+  target.words[0].char_span = [4, 1];
+  assert.throws(() => validatePronunciadaTarget(target), /character span/);
+});
+
 test("rejects missing syllable phones", () => {
   const target = structuredClone(validTarget);
   target.words[0].syllables[0].phones = [];
   assert.throws(() => validatePronunciadaTarget(target), /no phones/);
+});
+
+test("rejects invalid phone entries", () => {
+  const target = structuredClone(validTarget);
+  target.words[0].syllables[0].phones[0].ipa = "";
+  assert.throws(() => validatePronunciadaTarget(target), /invalid phone entry/);
 });
 
 test("rejects invalid stress metadata", () => {
