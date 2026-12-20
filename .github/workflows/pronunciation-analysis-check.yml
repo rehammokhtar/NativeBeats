@@ -12,6 +12,7 @@ on:
     paths:
       - "index.html"
       - "pronunciation-studio.js"
+      - "lesson-ai-practice.js"
       - ".github/workflows/pronunciation-analysis-check.yml"
 
 permissions:
@@ -37,10 +38,11 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const studio = fs.readFileSync('pronunciation-studio.js', 'utf8');
           const coach = fs.readFileSync('lesson-ai-practice.js', 'utf8');
-          const inline = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)]
-            .map(match => match[1]).filter(text => text.trim());
-          if (!inline.length) throw new Error('No inline app script found');
-          fs.writeFileSync('/tmp/nativebeats-inline.js', inline[0]);
+          const scriptStart = html.indexOf('<script>\\n{');
+          const scriptEnd = html.indexOf('</script>', scriptStart);
+          if (scriptStart < 0 || scriptEnd < 0) throw new Error('Inline app script not found');
+          const inline = html.slice(scriptStart + '<script>'.length, scriptEnd);
+          fs.writeFileSync('/tmp/nativebeats-inline.js', inline);
           const syntax = spawnSync(process.execPath, ['--check', '/tmp/nativebeats-inline.js'], { encoding: 'utf8' });
           if (syntax.status !== 0) throw new Error(syntax.stderr || 'Inline app syntax failed');
           const checks = [
