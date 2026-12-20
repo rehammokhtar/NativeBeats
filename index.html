@@ -406,6 +406,7 @@ body.show-ar .ar-peek{display:none}
     <p class="msg" id="rdMsg"></p>
     <h3>Sounds like…</h3>
     <div id="rdNotes"></div>
+    <div class="row" style="margin-top:12px"><button class="b sun" id="rdAiCoachBtn">🤖 Practise this reading with AI Coach</button></div>
   </div>
   <div class="row"><button class="b sun" id="rdGen">✨ New text (AI)</button><span class="hint" id="rdGenMsg" style="margin:0"></span></div>
 </section>
@@ -573,8 +574,8 @@ body.show-ar .ar-peek{display:none}
   </div>
   <div class="card">
     <h3>🤖 AI (optional API)</h3>
-    <p>All lessons, sounds, quizzes and recordings work without AI. AI only powers "Explain any sentence", new reading texts and the scene breakdown.</p>
-    <p class="ar">كل الدروس والأصوات والاختبارات والتسجيل شغالين من غير AI. الـAI بيتستخدم بس في "اشرحي أي جملة"، والنصوص الجديدة، وفك جمل المشاهد.</p>
+    <p>Core lessons, listening and quizzes work without an API key. AI powers lesson practice, sentence coaching, new reading texts and scene breakdowns.</p>
+    <p class="ar">الدروس الأساسية والاستماع والاختبارات بيشتغلوا من غير API key. الـAI بيساعد في التدريب داخل الدروس، وشرح الجمل، وإنشاء نصوص قراءة جديدة، وتحليل مشاهد المحادثات.</p>
     <label for="aiP">Service</label>
     <select class="t" id="aiP">
       <option value="none">No AI</option>
@@ -1300,6 +1301,17 @@ function renderRead(){
   $("rdLegend").hidden=rdView!=="map";$("rdAr").textContent=P.ar||"";$("rdMsg").textContent="";if(typeof stopRdFlu==="function")stopRdFlu();if($("rdFluMsg"))$("rdFluMsg").textContent="";
   $("rdPw").innerHTML=pw(plain(P.m));
   $("rdNotes").innerHTML=(P.n||[]).map(n=>`<div class="ex" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="b alt sm" data-say="${esc(n[0])}">▶</button><b>${esc(n[0])}</b> → <span class="sl"><b>${esc(n[1])}</b></span></div>`).join("");
+  $("rdAiCoachBtn").onclick=()=>window.dispatchEvent(new CustomEvent("nativebeats:ai-practice",{detail:{
+    source:"Reading lesson",
+    title:"Reading · "+P.ti,
+    focus:"Connected speech, chunking, sentence stress and weak forms",
+    explanation:"Practise this reading passage in short groups. The native map marks strong words, weak forms and linking.",
+    why:"The goal is to carry the meaning in natural groups rather than pronounce every word with equal weight.",
+    tip:"Read one group aloud, keep the strong beats clear, and let the small grammar words stay light.",
+    examples:groups(P.m).map(g=>plain(g)).slice(0,6),
+    contrasts:(P.n||[]).slice(0,6).map(n=>n[0]+" → "+n[1]),
+    accent:"Use the learner's selected device English voice as the listening reference."
+  }}));
 }
 $("rdCats").addEventListener("click",e=>{const b=e.target.closest("[data-rcat]");if(b){rdCat=b.dataset.rcat;rdStop=true;hush();renderRead()}});
 $("rdList").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.rd=+b.dataset.i;save();rdStop=true;hush();renderRead()}});
