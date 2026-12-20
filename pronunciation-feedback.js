@@ -91,6 +91,7 @@ function getPayload(result) {
 
 function makeSoundFocus(word, phone, wordIndex, phoneIndex) {
   const expected = cleanText(phone.ipa) || "target sound";
+  const articulationKey = expected.startsWith("/") ? expected : "/" + expected + "/";
   return {
     type: "sound",
     word: cleanText(word.text) || ("Word " + (wordIndex + 1)),
@@ -107,7 +108,7 @@ function makeSoundFocus(word, phone, wordIndex, phoneIndex) {
       ar: "الصوت المستهدف " + expected + " في كلمة “" + (cleanText(word.text) || "الكلمة") +
         "” ظهر أقل من حد المراجعة في التحليل. دي نقطة للتدريب، لكن التحليل مش بيحدد بالضبط إنتِ نطقتي صوت إيه بدلًا منه."
     },
-    articulation: ARTICULATION[expected] || {
+    articulation: ARTICULATION[articulationKey] || {
       en: "Listen to the target sound, say it slowly in the word, then repeat the whole word naturally.",
       ar: "اسمعي الصوت المستهدف، وقوليه ببطء داخل الكلمة، وبعدها كرري الكلمة كاملة بشكل طبيعي."
     },
@@ -118,7 +119,7 @@ function makeSoundFocus(word, phone, wordIndex, phoneIndex) {
   };
 }
 
-function makeWordFocus(word, index, lowestPhone) {
+function makeWordFocus(word, index, lowestPhone, phoneFlagged) {
   const label = cleanText(word.text) || ("Word " + (index + 1));
   const sound = lowestPhone ? cleanText(lowestPhone.ipa) : null;
   return {
@@ -131,14 +132,18 @@ function makeWordFocus(word, index, lowestPhone) {
     explanation: {
       en: word.omitted === true
         ? "“" + label + "” may not have been recognised as spoken. Try the word clearly, then place it back into the sentence."
-        : sound
-          ? "The word “" + label + "” needs a little more attention. Start with " + sound + ", then practise the whole word."
-          : "The word “" + label + "” was below the engine’s review threshold. Try it clearly once, then say it naturally in the sentence.",
+        : sound && phoneFlagged
+          ? "The word “" + label + "” needs more attention. Its sound " + sound + " was also below the sound review threshold; practise it, then say the whole word."
+          : sound
+            ? "The word “" + label + "” was below the word review threshold. Of its sounds, " + sound + " had the lowest probability, so it may be a useful starting point; that sound was not individually flagged."
+            : "The word “" + label + "” was below the engine’s review threshold. Try it clearly once, then say it naturally in the sentence.",
       ar: word.omitted === true
         ? "ممكن كلمة “" + label + "” ما اتعرفتش إنها اتقالت. جرّبي تقوليها بوضوح، وبعدها استخدميها في الجملة."
-        : sound
-          ? "كلمة “" + label + "” محتاجة شوية تركيز. ابدئي بصوت " + sound + "، وبعدها اتدربي على الكلمة كاملة."
-          : "كلمة “" + label + "” ظهرت أقل من حد المراجعة. جرّبي تقوليها بوضوح وبعدها داخل الجملة بشكل طبيعي."
+        : sound && phoneFlagged
+          ? "كلمة “" + label + "” محتاجة تركيز. الصوت " + sound + " كمان أقل من حد مراجعة الأصوات؛ اتدربي عليه وبعدها قولي الكلمة كاملة."
+          : sound
+            ? "الكلمة “" + label + "” أقل من حد مراجعة الكلمات. صوت " + sound + " هو الأقل بين أصواتها، فممكن نبدأ بيه؛ لكن الصوت نفسه ما اتصنفش كمشكلة منفصلة."
+            : "كلمة “" + label + "” ظهرت أقل من حد المراجعة. جرّبي تقوليها بوضوح وبعدها داخل الجملة بشكل طبيعي."
     }
   };
 }
@@ -173,10 +178,11 @@ export function buildPronunciationFeedback(result, { maxFocus = DEFAULT_MAX_FOCU
   words.forEach((word, wordIndex) => {
     if (!word || typeof word !== "object") return;
     const phones = Array.isArray(word.phones) ? word.phones : [];
-    const lowPhones = phones
+    const rankedPhones = phones
       .map((phone, phoneIndex) => ({ phone, phoneIndex }))
-      .filter(({ phone }) => finiteProbability(phone && phone.prob) && phone.prob < ACCEPTABILITY_THRESHOLD)
+      .filter(({ phone }) => finiteProbability(phone && phone.prob))
       .sort((a, b) => a.phone.prob - b.phone.prob);
+    const lowPhones = rankedPhones.filter(({ phone }) => phone.prob < ACCEPTABILITY_THRESHOLD);
 
     if (word.omitted !== true && lowPhones.length) {
       const selected = lowPhones[0];
@@ -186,7 +192,12 @@ export function buildPronunciationFeedback(result, { maxFocus = DEFAULT_MAX_FOCU
     const wordNeedsReview = word.omitted === true ||
       (finiteProbability(word.prob) && word.prob < ACCEPTABILITY_THRESHOLD);
     if (wordNeedsReview) {
-      wordFocus.push(makeWordFocus(word, wordIndex, lowPhones.length ? lowPhones[0].phone : null));
+      wordFocus.push(makeWordFocus(
+        word,
+        wordIndex,
+        rankedPhones.length ? rankedPhones[0].phone : null,
+        lowPhones.length > 0
+      ));
     }
 
     const syllables = Array.isArray(word.syllables) ? word.syllables : [];
