@@ -79,6 +79,8 @@ document.body.append(layer);
 let activeContext = null;
 let busy = false;
 let activeTask = "";
+let previousFocus = null;
+let previousBodyOverflow = "";
 
 const clean = value => String(value || "").trim().slice(0, 900);
 const cleanArray = value => Array.isArray(value) ? value.map(clean).filter(Boolean).slice(0, 8) : [];
@@ -238,13 +240,32 @@ function openPractice(context) {
     : "Choose your AI account to practise now, or configure an API key for in-app coaching.";
   start.disabled = !configured();
   start.textContent = configured() ? "🎯 Start guided practice" : "🔑 Configure AI in Settings";
+  previousFocus = document.activeElement;
+  previousBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
   layer.hidden = false;
+  close.focus();
 }
-close.onclick = () => { layer.hidden = true; busy = false; };
-layer.addEventListener("click", event => { if (event.target === layer) layer.hidden = true; });
+function closePractice() {
+  layer.hidden = true;
+  busy = false;
+  document.body.style.overflow = previousBodyOverflow;
+  if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+}
+close.onclick = closePractice;
+layer.addEventListener("click", event => { if (event.target === layer) closePractice(); });
 start.onclick = startRound;
 external.onclick = openExternal;
 submit.onclick = submitAnswer;
 next.onclick = startRound;
 window.addEventListener("nativebeats:ai-practice", event => openPractice(event.detail || {}));
-document.addEventListener("keydown", event => { if (event.key === "Escape" && !layer.hidden) layer.hidden = true; });
+document.addEventListener("keydown", event => {
+  if (layer.hidden) return;
+  if (event.key === "Escape") { event.preventDefault(); closePractice(); return; }
+  if (event.key !== "Tab") return;
+  const focusable = [...dialog.querySelectorAll('button:not([disabled]), textarea:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(node => !node.hidden);
+  if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+});
