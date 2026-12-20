@@ -4,7 +4,7 @@
 
 The Pronunciation Studio adds a **Try → Analyse → Understand → Practise** panel.
 
-1. Choose one fixed, reviewed English phrase.
+1. Choose one of three fixed English phrases with an offline-generated General American target. The target words, phone sequences and `uncertain`/`oov` flags have been inspected structurally; independent phonetics review remains an activation gate.
 2. Start a short microphone attempt (maximum 20 seconds).
 3. Stop and analyse; the phrase is scored locally.
 4. Review sound, word and sentence feedback in English and Egyptian Arabic.
@@ -55,7 +55,7 @@ py -m pip install -e .tools/pronunciada
 py scripts/generate-pronunciation-targets.py --upstream-dir .tools/pronunciada
 ```
 
-The output is `pronunciation-targets/en.json`. Inspect the generated phrase text, phoneme sequence, syllables, stress and the upstream `uncertain`/`oov` flags before shipping. The automated workflow performs the same pinned generation and commits the generated targets only to this feature branch.
+The output is `pronunciation-targets/en.json`. Inspect the generated phrase text, phoneme sequence, syllables, stress and the upstream `uncertain`/`oov` flags before shipping. The automated workflow performs the same pinned generation and commits the generated targets only to this feature branch. The generated pack has three prompts; all words are marked `uncertain: false` and `oov: false`. This is a structural/source check, not a substitute for qualified human phonetics review.
 
 ### Build/prepare model assets
 
@@ -85,7 +85,7 @@ Do not load JavaScript, WebAssembly, model files, or language bundles from third
 The UI, generated English targets and binary WASM/model assets are now present in the feature branch. GitHub Actions run `50679229462` completed successfully: JavaScript/unit checks, pinned target generation, WASM compilation, asset packaging and feature-branch asset commit all passed. This confirms a reproducible build, not end-to-end learner accuracy. The branch has not yet established Android-device performance, real microphone scoring in NativeBeats, native/browser parity for the exact packaged runtime, or assessment accuracy for Egyptian learners.
 
 Before activating this for learners:
-1. Review the generated phrase targets, including phoneme and stress sequences.
+1. Obtain independent phonetics review of the generated phrase targets, including weak-form variants, phoneme and stress sequences.
 2. Review the built model/runtime provenance, checksums and third-party notices.
 3. Run real microphone scoring on the three fixed prompts and compare NativeBeats WASM results with upstream native results.
 4. Validate the feedback against qualified human ratings from consenting adult Egyptian English learners; record false positives and false negatives by phoneme.
