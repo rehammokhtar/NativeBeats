@@ -1,60 +1,74 @@
 /**
- * NativeBeats learner-facing feedback adapter for Pronunciada raw results.
+ * NativeBeats learner-facing feedback adapter for Pronunciada's current result.
  *
- * Converts upstream phone/word/sentence evidence into cautious, actionable
- * bilingual coaching. It does not alter the engine score or claim certainty.
- * Audio analysis remains a separate concern; this module never records,
- * replays, uploads, or stores learner audio.
+ * Uses the documented result.words[].prob / phones[].prob / syllables[] fields.
+ * A low probability means the model estimates that a human rater is less likely
+ * to accept the expected pronunciation; it does not identify which sound the
+ * learner actually produced. Feedback therefore describes a focus to review,
+ * never an invented substitution diagnosis.
+ *
+ * This module never records, replays, uploads, or stores learner audio.
  */
 
+const ACCEPTABILITY_THRESHOLD = 0.5;
 const DEFAULT_MAX_FOCUS = 3;
-const WORD_REVIEW_THRESHOLD = 0.8;
-const PHONE_REVIEW_THRESHOLD = 0.5;
 
 const ARTICULATION = {
-  lateral: {
-    en: "For /l/, touch the ridge just behind your upper teeth and let the air pass along the sides of your tongue.",
-    ar: "في صوت /l/، خلي طرف اللسان يلمس المنطقة خلف السنان العليا، وسيبي الهوا يعدّي من جانبي اللسان."
-  },
-  dental: {
-    en: "For this dental sound, place the tongue tip gently at or between the teeth and keep the airflow smooth.",
-    ar: "للصوت السِّنّي ده، حطي طرف اللسان برفق عند السنان أو بينها، وخلي خروج الهوا سلس."
-  },
-  vowel: {
-    en: "Keep the vowel shape steady. Check your tongue position and lip shape rather than making the sound longer by force.",
-    ar: "حافظي على شكل الحركة ثابت. ركزي على مكان اللسان وشكل الشفايف بدل ما تطوّلي الصوت بالعافية."
-  },
   "/θ/": {
-    en: "Place the tongue tip lightly between the teeth. Let air pass without turning your voice on.",
+    en: "Place the tongue tip gently between the teeth and let air pass without voice.",
     ar: "حطي طرف اللسان برفق بين السنان وطلّعي الهوا من غير اهتزاز في الصوت."
   },
   "/ð/": {
-    en: "Use the same gentle tongue position as /θ/, but turn your voice on and feel the vibration.",
-    ar: "استخدمي نفس مكان اللسان في /θ/، لكن شغّلي صوتك وحسي بالاهتزاز."
+    en: "Use the same gentle tongue position as /θ/, but switch your voice on.",
+    ar: "استخدمي نفس مكان اللسان في /θ/، لكن شغّلي اهتزاز الصوت."
   },
   "/l/": {
-    en: "Touch the ridge behind the upper teeth with the tongue tip and let the air pass around the sides of the tongue.",
+    en: "Touch the ridge just behind the upper teeth with the tongue tip. Let air pass around the sides of the tongue.",
     ar: "المسي المنطقة خلف السنان العليا بطرف اللسان، وسيبي الهوا يعدّي من جانبي اللسان."
   },
   "/ɹ/": {
-    en: "Keep the tongue from tapping or rolling. Make the American R smooth; the tongue shape can vary.",
+    en: "Keep the tongue from tapping or rolling. Make the American R smoothly; tongue shape can vary.",
     ar: "خلي اللسان من غير رفرفة أو دحرجة. اعملي صوت الـ R الأمريكي بسلاسة، وشكل اللسان ممكن يختلف."
   },
+  "/r/": {
+    en: "For General American R, keep the tongue from tapping or rolling and make the sound smoothly.",
+    ar: "في الـ R الأمريكي، خلي اللسان من غير رفرفة أو دحرجة واعملي الصوت بسلاسة."
+  },
   "/ɪ/": {
-    en: "Relax the jaw and keep /ɪ/ short and relaxed, as in “ship”.",
-    ar: "ريّحي الفك وخلي /ɪ/ قصيرة ومرتاحة، زي صوت الحركة في ship."
+    en: "Relax the jaw and keep /ɪ/ short and relaxed, as in ship.",
+    ar: "ريّحي الفك وخلي /ɪ/ قصيرة ومرتاحة، زي الحركة في ship."
   },
   "/i/": {
-    en: "For /i/, keep the tongue high and forward and the lips relaxed, as in “see”.",
+    en: "For /i/, keep the tongue high and forward and the lips relaxed, as in see.",
     ar: "في /i/ ارفعي اللسان لقدّام وفوق مع شفايف مرتاحة، زي see."
   },
   "/æ/": {
-    en: "Open the jaw more for /æ/ and keep the tongue forward, as in “cat”.",
-    ar: "افتحي الفك أكتر في /æ/ وخلي اللسان لقدّام، زي cat."
+    en: "Open the jaw for /æ/ and keep the tongue forward, as in cat.",
+    ar: "افتحي الفك في /æ/ وخلي اللسان لقدّام، زي cat."
   },
   "/ʌ/": {
-    en: "Keep /ʌ/ short and central with a relaxed jaw, as in “cup”.",
+    en: "Keep /ʌ/ short and central with a relaxed jaw, as in cup.",
     ar: "خلي /ʌ/ قصيرة ومنتصف الفم مع فك مرتاح، زي cup."
+  },
+  "/ŋ/": {
+    en: "Raise the back of the tongue toward the soft palate and let the sound continue through the nose. Do not add a separate /g/.",
+    ar: "ارفعي آخر اللسان ناحية سقف الحلق الطري وخلي الصوت يخرج من الأنف، من غير /g/ إضافية."
+  },
+  "/t/": {
+    en: "Touch the ridge just behind the upper teeth, then release. The exact realization can vary by context and accent.",
+    ar: "المسي المنطقة خلف السنان العليا ثم اطلقي الصوت. طريقة النطق ممكن تختلف حسب السياق واللهجة."
+  },
+  "/d/": {
+    en: "Use a similar tongue contact to /t/, but switch your voice on.",
+    ar: "استخدمي مكان لسان قريب من /t/، لكن شغّلي اهتزاز الصوت."
+  },
+  "/s/": {
+    en: "Keep the tongue behind the teeth and make a narrow, steady stream of air.",
+    ar: "خلي اللسان خلف السنان وطلّعي الهوا في مجرى رفيع وثابت."
+  },
+  "/ʃ/": {
+    en: "Round the lips slightly and raise the front of the tongue toward the area just behind the gum ridge.",
+    ar: "دوّري الشفايف شوية وارفعي مقدمة اللسان ناحية المنطقة خلف اللثة العليا."
   }
 };
 
@@ -66,178 +80,186 @@ function cleanText(value) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-function findTip(tips, item) {
-  if (!Array.isArray(tips)) return null;
-  const match = tips.find(tip => {
-    const params = tip?.params || {};
-    return (!params.word || params.word === item.word) &&
-      (!params.expected || params.expected === item.expected) &&
-      (!params.feature || (item.diff_keys || []).includes(params.feature));
-  });
-  return cleanText(match?.text);
-}
-
-function getArticulation(item) {
-  const keys = Array.isArray(item.diff_keys) ? item.diff_keys : [];
-  for (const key of keys) if (ARTICULATION[key]) return ARTICULATION[key];
-  const expected = cleanText(item.expected_ipa || item.expected);
-  if (expected && ARTICULATION[expected]) return ARTICULATION[expected];
-  if (expected && /^[aeiouɪʊəɜɔɑæʌɒiːuːeɪoʊaɪ]+$/u.test(expected)) return ARTICULATION.vowel;
-  return null;
-}
-
-function describeSignal(item) {
-  const confidence = finiteProbability(item.confidence) ? item.confidence : null;
-  const errorProbability = finiteProbability(item.error_prob) ? item.error_prob : null;
-  if (confidence !== null && confidence >= 0.75 && errorProbability !== null && errorProbability >= 0.6) {
-    return { level: "stronger-signal", label: "Stronger signal to review", labelAr: "إشارة أوضح للمراجعة" };
+function getPayload(result) {
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    throw new TypeError("A Pronunciada result object is required.");
   }
-  return { level: "possible-focus", label: "Possible area to practise", labelAr: "نقطة محتملة للتدريب" };
+  const payload = result.raw && typeof result.raw === "object" ? result.raw : result;
+  if (payload.error) throw new Error(String(payload.error));
+  return payload;
 }
 
-function makePhoneFocus(item, tips) {
-  const expected = cleanText(item.expected_ipa || item.expected);
-  const heard = cleanText(item.heard_ipa || item.heard || item.gate?.candidate);
-  const articulation = getArticulation(item);
-  const upstreamTip = findTip(tips, item);
-  const guidance = articulation || null;
+function makeSoundFocus(word, phone, wordIndex, phoneIndex) {
+  const expected = cleanText(phone.ipa) || "target sound";
   return {
     type: "sound",
-    word: cleanText(item.word) || "target word",
+    word: cleanText(word.text) || ("Word " + (wordIndex + 1)),
     expectedSound: expected,
-    possibleSound: heard,
-    position: cleanText(item.position),
-    start: finiteProbability(item.start) ? item.start : (Number.isFinite(item.start) ? item.start : null),
-    end: finiteProbability(item.end) ? item.end : (Number.isFinite(item.end) ? item.end : null),
-    signal: describeSignal(item),
+    wordIndex,
+    phoneIndex,
+    start: Number.isFinite(phone.start) ? phone.start : null,
+    end: Number.isFinite(phone.end) ? phone.end : null,
+    acceptabilityProbability: phone.prob,
+    signal: "below-reference-threshold",
     explanation: {
-      en: upstreamTip || guidance?.en || (expected
-        ? `The analysis flagged ${expected} in “${cleanText(item.word) || "this word"}”. Practise this sound slowly, then say the whole word naturally.`
-        : "The analysis flagged a sound in this word. Try the word slowly, then at a natural pace."),
-      ar: guidance?.ar || "التحليل أشار لاحتمال وجود صعوبة في الصوت ده. جرّبي الكلمة ببطء، وبعدها قوليها بسرعة طبيعية."
+      en: "The expected sound " + expected + " in “" + (cleanText(word.text) || "this word") +
+        "” was below the engine’s review threshold. This flags it for practice; it does not tell us exactly which sound you produced.",
+      ar: "الصوت المستهدف " + expected + " في كلمة “" + (cleanText(word.text) || "الكلمة") +
+        "” ظهر أقل من حد المراجعة في التحليل. دي نقطة للتدريب، لكن التحليل مش بيحدد بالضبط إنتِ نطقتي صوت إيه بدلًا منه."
+    },
+    articulation: ARTICULATION[expected] || {
+      en: "Listen to the target sound, say it slowly in the word, then repeat the whole word naturally.",
+      ar: "اسمعي الصوت المستهدف، وقوليه ببطء داخل الكلمة، وبعدها كرري الكلمة كاملة بشكل طبيعي."
     },
     nextStep: {
-      en: `Say “${cleanText(item.word) || "the word"}” slowly once, then repeat it at a natural pace.`,
-      ar: `قولي كلمة “${cleanText(item.word) || "الكلمة"}” ببطء مرة، وبعدها كرريها بسرعة طبيعية.`
+      en: "Practise " + expected + " in “" + (cleanText(word.text) || "the word") + "”, then say the whole word again.",
+      ar: "اتمرني على " + expected + " في كلمة “" + (cleanText(word.text) || "الكلمة") + "”، وبعدها قولي الكلمة كاملة مرة تانية."
     }
   };
 }
 
+function makeWordFocus(word, index, lowestPhone) {
+  const label = cleanText(word.text) || ("Word " + (index + 1));
+  const sound = lowestPhone ? cleanText(lowestPhone.ipa) : null;
+  return {
+    type: "word",
+    word: label,
+    wordIndex: index,
+    omitted: word.omitted === true,
+    acceptabilityProbability: finiteProbability(word.prob) ? word.prob : null,
+    lowestSound: sound,
+    explanation: {
+      en: word.omitted === true
+        ? "“" + label + "” may not have been recognised as spoken. Try the word clearly, then place it back into the sentence."
+        : sound
+          ? "The word “" + label + "” needs a little more attention. Start with " + sound + ", then practise the whole word."
+          : "The word “" + label + "” was below the engine’s review threshold. Try it clearly once, then say it naturally in the sentence.",
+      ar: word.omitted === true
+        ? "ممكن كلمة “" + label + "” ما اتعرفتش إنها اتقالت. جرّبي تقوليها بوضوح، وبعدها استخدميها في الجملة."
+        : sound
+          ? "كلمة “" + label + "” محتاجة شوية تركيز. ابدئي بصوت " + sound + "، وبعدها اتدربي على الكلمة كاملة."
+          : "كلمة “" + label + "” ظهرت أقل من حد المراجعة. جرّبي تقوليها بوضوح وبعدها داخل الجملة بشكل طبيعي."
+    }
+  };
+}
 
 function makeStressFocus(word, syllable, wordIndex, syllableIndex) {
   return {
     type: "stress",
-    word: cleanText(word.text) || `Word ${wordIndex + 1}`,
+    word: cleanText(word.text) || ("Word " + (wordIndex + 1)),
+    wordIndex,
     syllableIndex,
-    expectedStress: syllable.stress_expected,
-    probability: syllable.stress_prob,
+    expectedStress: Number.isInteger(syllable.stress_expected) ? syllable.stress_expected : null,
+    acceptabilityProbability: syllable.stress_prob,
     explanation: {
-      en: `The stress pattern in “${cleanText(word.text) || "this word"}” may need attention. Make the stronger syllable clearer, then say the whole word naturally.`,
-      ar: `توزيع النبر في كلمة “${cleanText(word.text) || "الكلمة"}” ممكن يحتاج تدريب. وضّحي المقطع الأقوى، وبعدها قولي الكلمة بشكل طبيعي.`
-    }
-  };
-}
-
-function makeWordFocus(word, index) {
-  const lowPhones = (Array.isArray(word.phones) ? word.phones : [])
-    .filter(phone => finiteProbability(phone.prob) && phone.prob < PHONE_REVIEW_THRESHOLD)
-    .map(phone => ({ ipa: cleanText(phone.ipa), probability: phone.prob }));
-  return {
-    type: "word",
-    word: cleanText(word.text) || `Word ${index + 1}`,
-    probability: finiteProbability(word.prob) ? word.prob : null,
-    omitted: word.omitted === true,
-    soundsToReview: lowPhones,
-    explanation: {
-      en: word.omitted === true
-        ? `“${cleanText(word.text) || "This word"}” may not have been heard clearly. Try saying the whole word once, with a short pause before it.`
-        : `“${cleanText(word.text) || "This word"}” may need another try. Focus on the marked sound(s), then say the whole word smoothly.`,
-      ar: word.omitted === true
-        ? `ممكن كلمة “${cleanText(word.text) || "الكلمة"}” ما اتسمعتش بوضوح. جرّبي تقوليها مرة مع وقفة بسيطة قبلها.`
-        : `ممكن كلمة “${cleanText(word.text) || "الكلمة"}” تحتاج محاولة تانية. ركزي على الصوت المحدد وبعدها قولي الكلمة كاملة بسلاسة.`
+      en: "The stress signal for “" + (cleanText(word.text) || "this word") +
+        "” was below the review threshold. Practise the word's syllable pattern, then say it naturally.",
+      ar: "إشارة النبر في كلمة “" + (cleanText(word.text) || "الكلمة") +
+        "” ظهرت أقل من حد المراجعة. اتدربي على توزيع النبر بين المقاطع، وبعدها قولي الكلمة بشكل طبيعي."
     }
   };
 }
 
 export function buildPronunciationFeedback(result, { maxFocus = DEFAULT_MAX_FOCUS } = {}) {
-  if (!result || typeof result !== "object" || Array.isArray(result)) {
-    throw new TypeError("A Pronunciada result object is required.");
-  }
   if (!Number.isInteger(maxFocus) || maxFocus < 1 || maxFocus > 10) {
     throw new RangeError("maxFocus must be an integer from 1 to 10.");
   }
-
-  const coaching = Array.isArray(result.coaching) ? result.coaching : [];
-  const tips = Array.isArray(result.tips) ? result.tips : [];
-  const phoneEvents = coaching
-    .filter(item => item && item.kind !== "mispronounced_word" &&
-      cleanText(item.word) && finiteProbability(item.error_prob) && item.error_prob >= 0.55)
-    .sort((a, b) => b.error_prob - a.error_prob);
-
-  const seenPhones = new Set();
+  const payload = getPayload(result);
+  const words = Array.isArray(payload.words) ? payload.words : [];
   const soundFocus = [];
-  for (const item of phoneEvents) {
-    const key = [item.word_index, item.syllable_index, item.phone_index, item.expected_ipa || item.expected].join(":");
-    if (seenPhones.has(key)) continue;
-    seenPhones.add(key);
-    soundFocus.push(makePhoneFocus(item, tips));
-  }
-
-  const words = Array.isArray(result.words) ? result.words : [];
+  const wordFocus = [];
   const stressFocus = [];
+
   words.forEach((word, wordIndex) => {
-    (Array.isArray(word?.syllables) ? word.syllables : []).forEach((syllable, syllableIndex) => {
-      if (finiteProbability(syllable?.stress_prob) && syllable.stress_prob < PHONE_REVIEW_THRESHOLD) {
+    if (!word || typeof word !== "object") return;
+    const phones = Array.isArray(word.phones) ? word.phones : [];
+    const lowPhones = phones
+      .map((phone, phoneIndex) => ({ phone, phoneIndex }))
+      .filter(({ phone }) => finiteProbability(phone && phone.prob) && phone.prob < ACCEPTABILITY_THRESHOLD)
+      .sort((a, b) => a.phone.prob - b.phone.prob);
+
+    if (word.omitted !== true && lowPhones.length) {
+      const selected = lowPhones[0];
+      soundFocus.push(makeSoundFocus(word, selected.phone, wordIndex, selected.phoneIndex));
+    }
+
+    const wordNeedsReview = word.omitted === true ||
+      (finiteProbability(word.prob) && word.prob < ACCEPTABILITY_THRESHOLD);
+    if (wordNeedsReview) {
+      wordFocus.push(makeWordFocus(word, wordIndex, lowPhones.length ? lowPhones[0].phone : null));
+    }
+
+    const syllables = Array.isArray(word.syllables) ? word.syllables : [];
+    syllables.forEach((syllable, syllableIndex) => {
+      if (finiteProbability(syllable && syllable.stress_prob) && syllable.stress_prob < ACCEPTABILITY_THRESHOLD) {
         stressFocus.push(makeStressFocus(word, syllable, wordIndex, syllableIndex));
       }
     });
   });
 
-  const wordFocus = words
-    .map((word, index) => ({ word, index }))
-    .filter(({ word }) => word && (word.omitted === true ||
-      (finiteProbability(word.prob) && word.prob < WORD_REVIEW_THRESHOLD)))
-    .sort((a, b) => (a.word.prob ?? 0) - (b.word.prob ?? 0))
-    .map(({ word, index }) => makeWordFocus(word, index));
-
-  const focusAreas = [...soundFocus, ...stressFocus];
-  const wordsWithSoundFocus = new Set(focusAreas.map(item => item.word.toLowerCase()));
+  const focusAreas = soundFocus.slice();
+  const coveredWords = new Set(focusAreas.map(item => item.word.toLowerCase()));
+  for (const item of stressFocus) {
+    if (focusAreas.length >= maxFocus) break;
+    if (!coveredWords.has(item.word.toLowerCase())) {
+      focusAreas.push(item);
+      coveredWords.add(item.word.toLowerCase());
+    }
+  }
   for (const item of wordFocus) {
     if (focusAreas.length >= maxFocus) break;
-    if (!wordsWithSoundFocus.has(item.word.toLowerCase())) focusAreas.push(item);
+    if (!coveredWords.has(item.word.toLowerCase())) {
+      focusAreas.push(item);
+      coveredWords.add(item.word.toLowerCase());
+    }
   }
 
-  const scores = result.scores && typeof result.scores === "object" ? result.scores : {};
-  const metrics = ["accuracy", "fluency", "prosodic", "total"]
-    .filter(key => finiteProbability(scores[key]))
-    .map(key => ({ key, value: scores[key], percent: Math.round(scores[key] * 100) }));
+  const rawScores = payload.scores && typeof payload.scores === "object" ? payload.scores : {};
+  const metricLabels = {
+    accuracy: "Pronunciation accuracy",
+    fluency: "Fluency",
+    prosodic: "Prosody and rhythm",
+    total: "Overall sentence rating"
+  };
+  const metrics = Object.keys(metricLabels)
+    .filter(key => finiteProbability(rawScores[key]))
+    .map(key => ({
+      key,
+      label: metricLabels[key],
+      valueOutOf10: Math.round(rawScores[key] * 100) / 10
+    }));
 
   const audioIssues = [
-    ...(Array.isArray(result.warnings) ? result.warnings : []),
-    ...(Array.isArray(result.audio?.issues) ? result.audio.issues : [])
+    ...(Array.isArray(payload.warnings) ? payload.warnings : []),
+    ...(Array.isArray(payload.audio && payload.audio.issues) ? payload.audio.issues : [])
   ].filter(value => typeof value === "string" && value.trim());
 
-  const retryRecommended = result.audio?.retry_recommended === true;
-  const hasEvidence = soundFocus.length > 0 || wordFocus.length > 0 || metrics.length > 0;
+  const retryRecommended = !!(payload.audio && payload.audio.retry_recommended === true);
+  const hasEvidence = soundFocus.length > 0 || wordFocus.length > 0 ||
+    stressFocus.length > 0 || metrics.length > 0 || finiteProbability(payload.prob);
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     status: hasEvidence ? "analysed" : "insufficient-evidence",
     headline: focusAreas.length
-      ? { en: "Here are the most useful things to work on next.", ar: "دي أهم نقاط التدريب المقترحة للمحاولة الجاية." }
-      : { en: "No clear priority emerged from this attempt.", ar: "المحاولة دي ما أظهرتش نقطة واضحة نبدأ بيها." },
+      ? { en: "Here are the most useful things to practise next.", ar: "دي أهم نقاط التدريب المقترحة للمحاولة الجاية." }
+      : { en: "No clear pronunciation priority emerged from this attempt.", ar: "المحاولة دي ما أظهرتش نقطة نطق واضحة نبدأ بيها." },
     metrics,
     focusAreas: focusAreas.slice(0, maxFocus),
     audio: {
       retryRecommended,
       issues: [...new Set(audioIssues)],
       message: retryRecommended
-        ? { en: "The recording conditions may affect the result. Try again in a quieter place and speak clearly.", ar: "ظروف التسجيل ممكن تكون أثرت على النتيجة. جرّبي مرة تانية في مكان أهدى واتكلمي بوضوح." }
+        ? { en: "The recording conditions may have affected the result. Try again somewhere quieter and speak clearly.", ar: "ظروف التسجيل ممكن تكون أثرت على النتيجة. جرّبي تاني في مكان أهدى واتكلمي بوضوح." }
         : null
     },
+    sentence: {
+      hasSentenceAcceptability: finiteProbability(payload.prob),
+      completeness: finiteProbability(payload.completeness) ? Math.round(payload.completeness * 100) : null
+    },
     limitations: {
-      en: "This is automated feedback from the selected target and model, not a definitive judgement of your accent or speaking ability.",
-      ar: "ده تقييم آلي مبني على النص والموديل المختار، مش حكم نهائي على لهجتك أو قدرتك في الكلام."
+      en: "Sound probabilities estimate whether the expected sound would be accepted; they do not identify the exact sound you produced. Sentence ratings are separate from word and sound probabilities.",
+      ar: "احتمالات الأصوات بتقدّر مدى قبول الصوت المستهدف، لكنها مش بتحدد بالضبط الصوت اللي نطقتيه. تقييم الجملة مقياس منفصل عن تقييم الكلمات والأصوات."
     }
   };
 }
