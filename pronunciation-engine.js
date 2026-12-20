@@ -35,6 +35,14 @@ export function validatePronunciadaTarget(target) {
     if (!word || typeof word.text !== "string" || !word.text.trim()) {
       throw new TypeError(`Target word ${wordIndex + 1} is missing its text.`);
     }
+    if (typeof word.uncertain !== "boolean" || typeof word.oov !== "boolean") {
+      throw new TypeError(`Target word "${word.text}" must include the generated uncertain and oov flags.`);
+    }
+    if (!Array.isArray(word.char_span) || word.char_span.length !== 2 ||
+        !word.char_span.every(Number.isInteger) || word.char_span[0] < 0 ||
+        word.char_span[1] < word.char_span[0]) {
+      throw new TypeError(`Target word "${word.text}" must include a valid character span.`);
+    }
     if (!Array.isArray(word.syllables) || word.syllables.length === 0) {
       throw new TypeError(`Target word "${word.text}" has no syllables.`);
     }
