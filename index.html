@@ -401,11 +401,9 @@ body.show-ar .ar-peek{display:none}
     <div class="read" id="rdText"></div>
     <div class="legend" id="rdLegend"><span><b class="st">Bold</b> = stressed</span><span><span class="wk">grey</span> = weak</span><span><span class="lk">‿</span> = link</span><span><span class="ps">/</span> = short pause</span></div>
     <p class="ar" id="rdAr"></p>
-    <div class="row"><button class="b" id="rdPlay">▶ Listen</button><button class="b alt" id="rdEcho">🔁 Echo: repeat each part</button><button class="b" id="rdCheck">🎙 Read aloud &amp; check</button><button class="b alt" id="rdFluBtn">⏱️ Fluency Timer</button></div>
+    <div class="row"><button class="b" id="rdPlay">▶ Listen</button><button class="b alt" id="rdEcho">🔁 Echo: repeat each part</button><button class="b alt" id="rdFluBtn">⏱️ Fluency Timer</button></div>
     <div id="rdFluMsg" class="hint" style="margin:6px 0 0"></div>
     <p class="msg" id="rdMsg"></p>
-    <h3>Record the whole text and compare</h3>
-    <div id="rdPw"></div>
     <h3>Sounds like…</h3>
     <div id="rdNotes"></div>
   </div>
@@ -486,17 +484,9 @@ body.show-ar .ar-peek{display:none}
     <div id="twisters"></div>
   </div>
   <div class="card">
-    <h3>4. Before &amp; after</h3>
-    <p>Record yourself reading this text once now. Record again every week and compare with your first day.</p>
-    <p class="ar">سجلي نفسك وانتي بتقري النص ده مرة دلوقتي. وسجلي تاني كل أسبوع وقارني بأول يوم.</p>
-    <p class="ex-t" id="baseText"></p>
-    <div class="row"><button class="b" id="baseRec">● Record now</button><button class="b alt" id="baseNative">▶ Native</button></div>
-    <div id="baseList"></div>
-  </div>
-  <div class="card">
-    <h3>5. Shadowing studio (Native → Me)</h3>
-    <p class="hint" style="margin:0">Hear the native rhythm, record yourself right after, then play both back-to-back.</p>
-    <p class="ar">اسمعي النطق الأصلي، وسجلي نفسك بعدها علطول، وبعدين اسمعي الاتنين ورا بعض عشان تقارني الإيقاع.</p>
+    <h3>5. Guided shadowing</h3>
+    <p class="hint" style="margin:0">Listen to the native rhythm, repeat aloud, and focus on stress and linking.</p>
+    <p class="ar">اسمعي النطق الأصلي، وكرري بصوتك، وركزي على النبر وربط الكلمات.</p>
     <div id="shadowBox"></div>
   </div>
   <div class="card">
@@ -894,7 +884,7 @@ const NAV=[["today","Today"],["coach","🤖 AI Coach"],["kids","🧒 Kids"],["so
 const KIND={sounds:SOUNDS,linking:LINKS,stress:STRESS};
 
 /* ================= STATE ================= */
-let S={days:{},xp:0,done:{},checks:[],items:[],rate:.95,voice:"",ar:false,recs:0,rd:0,wf:0};
+let S={days:{},xp:0,done:{},checks:[],items:[],rate:.95,voice:"",ar:false,rd:0,wf:0};
 try{const v=JSON.parse(localStorage.getItem("soundnative")||"null");if(v)S=Object.assign(S,v)}catch(e){}
 function save(){try{localStorage.setItem("soundnative",JSON.stringify(S))}catch(e){}}
 function bump(){const d=today();S.days[d]=(S.days[d]||0)+1;save();renderHead()}
@@ -1079,40 +1069,14 @@ function listen(btn,label,onDone,keep){
   dict.start({keep:!!keep}).catch(()=>{});
 }
 
-/* ================= RECORD YOURSELF ================= */
-let MR=null;const RECS={};
-async function record(btn,key,done){
-  if(MR&&MR.state==="recording"){MR.stop();return}
-  if(!navigator.mediaDevices||!window.MediaRecorder){toast(T("Recording isn't supported in this browser. Use Chrome.","التسجيل مش مدعوم في المتصفح ده، استخدمي Chrome."));return}
-  hush();let st;
-  try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast(T("Microphone blocked. Allow it in Chrome to record.","المايك مقفول. اسمحي بيه في Chrome عشان تسجلي."));return}
-  const label=btn.textContent;const chunks=[];MR=new MediaRecorder(st);
-  MR.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  MR.onstop=()=>{st.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:MR.mimeType||"audio/webm"});MR=null;
-    if(RECS[key])URL.revokeObjectURL(RECS[key]);RECS[key]=URL.createObjectURL(blob);btn.classList.remove("rec");btn.textContent=label;
-    S.recs=(S.recs||0)+1;addXP(2);done&&done(blob)};
-  MR.start();btn.classList.add("rec");btn.textContent=T("■ Stop","■ وقفي");
-  setTimeout(()=>{if(MR&&MR.state==="recording")MR.stop()},90000);
-}
-function playRec(key){if(RECS[key]){hush();new Audio(RECS[key]).play().catch(()=>{})}}
-
-/* practice widget: listen, record, compare, check */
-function pw(text){return `<div class="pw" data-text="${esc(text)}"><button class="b alt sm" data-act="slow">🐢 Slow</button><button class="b alt sm" data-act="play">▶ Native</button><button class="b alt sm" data-act="rec">● Record</button><button class="b alt sm" data-act="me" ${RECS[text]?"":"disabled"}>▶ Me</button><button class="b sm" data-act="check">🎙 Check</button><div class="pw-res"></div></div>`}
-function checkResult(box,text,said){
-  const tw=speakable(text).replace(/[,.!?]/g," ").split(/\s+/).filter(Boolean),hit=align(tw,said),pct=Math.round(hit.filter(Boolean).length/tw.length*100);
-  S.checks=(S.checks||[]).concat(pct).slice(-50);addXP(pct>=80?5:2);if(pct<70)addItem(text);
-  box.innerHTML=`<div>${tw.map((w,i)=>`<span class="w ${hit[i]?"g":"r"}">${esc(w)}</span>`).join(" ")} <b>${pct}%</b></div><div class="hint" style="margin:2px 0 0;font-size:14px">${T("I heard","سمعت")}: “${esc(said)}”</div>`+
-   (pct>=85?`<div class="msg ok">${T("Clear! A native would understand you.","واضح! الـ Native هيفهمك.")}</div>`:`<div class="msg no">${T("Red words weren't clear. Listen with 🐢, record yourself and compare.","الكلمات الحمرا ماكانتش واضحة. اسمعيها بـ 🐢، وسجلي صوتك وقارني.")}</div>`)}
+/* practice widget: native listening only. */
+function pw(text){return '<div class="pw" data-text="'+esc(text)+'"><button class="b alt sm" data-act="slow">🐢 Slow</button><button class="b alt sm" data-act="play">▶ Listen</button></div>'}
 document.addEventListener("click",e=>{
   const s=e.target.closest("[data-say]");if(s){say(s.dataset.say,s.dataset.rate?+s.dataset.rate:undefined);return}
-  const b=e.target.closest("[data-act]");if(!b)return;const w=b.closest(".pw"),text=w.dataset.text,res=w.querySelector(".pw-res");
+  const b=e.target.closest("[data-act]");if(!b)return;const w=b.closest(".pw"),text=w.dataset.text;
   if(b.dataset.act==="slow")say(text,.65);
   if(b.dataset.act==="play")say(text);
-  if(b.dataset.act==="rec")record(b,text,()=>{w.querySelector('[data-act="me"]').disabled=false;res.innerHTML=`<div class="hint" style="margin:0">${T("Now tap ▶ Native, then ▶ Me. What's different: linking, stress, or a sound?","دلوقتي دوسي ▶ Native وبعدين ▶ Me. إيه الفرق: الربط ولا الضغط ولا صوت معين؟")}</div>`});
-  if(b.dataset.act==="me")playRec(text);
-  if(b.dataset.act==="check")listen(b,"🎙 Check",said=>checkResult(res,text,said));
 });
-
 /* ================= AI (optional) ================= */
 const AIP={
   none:{model:"",how:["No AI: everything except the three AI tools works.","من غير AI: كل حاجة شغالة ماعدا التلات أدوات بتوع الـAI."]},
@@ -1328,12 +1292,6 @@ async function readGroups(echo,btn,label){
   els.forEach(x=>x.classList.remove("now"));delete btn.dataset.on;btn.textContent=label;if(!rdStop)addXP(echo?5:2)}
 $("rdPlay").onclick=()=>readGroups(false,$("rdPlay"),"▶ Listen");
 $("rdEcho").onclick=()=>readGroups(true,$("rdEcho"),"🔁 Echo: repeat each part");
-$("rdCheck").onclick=()=>listen($("rdCheck"),"🎙 Read aloud & check",said=>{
-  if(rdView!=="plain"){rdView="plain";[...$("rdView").children].forEach(x=>x.classList.toggle("on",x.dataset.v==="plain"));renderRead()}
-  const ws=[...$("rdText").querySelectorAll(".w")],hit=align(ws.map(w=>w.textContent),said);
-  ws.forEach((w,i)=>{w.classList.toggle("g",hit[i]);w.classList.toggle("r",!hit[i])});
-  const pct=Math.round(hit.filter(Boolean).length/ws.length*100);S.checks=(S.checks||[]).concat(pct).slice(-50);addXP(Math.round(pct/10));
-  $("rdMsg").className="msg "+(pct>=85?"ok":"no");$("rdMsg").textContent=pct+"% · "+(pct>=85?T("Very clear reading!","قراية واضحة جداً!"):T("Tap Native map to see the red parts, then try Echo.","افتحي Native map وشوفي الأجزاء الحمرا، وجربي Echo."))},true);
 let rdFluStart=0,rdFluTick=null,rdFluBest={};
 function stopRdFlu(){if(rdFluTick){clearInterval(rdFluTick);rdFluTick=null}rdFluStart=0;if($("rdFluBtn")){$("rdFluBtn").textContent="⏱️ Fluency Timer";$("rdFluBtn").classList.remove("sun")}}
 if($("rdFluBtn"))$("rdFluBtn").onclick=()=>{
@@ -1384,11 +1342,6 @@ $("wfNext").onclick=()=>{W.i++;if(W.i<W.qs.length)showWQ();else{S.wf=(S.wf+1)%WF
 $("twisters").innerHTML=TWISTERS.map(t=>`<div class="ex"><div class="ex-t">${esc(t)}</div>${pw(t)}</div>`).join("");
 const BASE=plain(PASSAGES[0].m);$("baseText").textContent=BASE;
 $("baseNative").onclick=()=>say(BASE);
-function baseList(){let L=[];try{L=JSON.parse(localStorage.getItem("soundnative_base")||"[]")}catch(e){}return L}
-function renderBase(){const L=baseList();$("baseList").innerHTML=L.length?L.map((x,i)=>`<div class="ex" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${i===0?T("Day 1","أول يوم"):i===L.length-1?T("Latest","آخر تسجيل"):T("Check-in "+i,"تسجيل "+i)}</b><span class="hint" style="margin:0">${esc(x.d)}</span><audio controls src="${x.a}" style="max-width:100%"></audio></div>`).join(""):`<p class="hint">${T("No recordings yet.","لسه مفيش تسجيلات.")}</p>`}
-$("baseRec").onclick=()=>record($("baseRec"),"__base",blob=>{const fr=new FileReader();fr.onload=()=>{let L=baseList();const item={d:today(),a:fr.result};if(!L.length)L=[item];else if(L[L.length-1].d===item.d)L[L.length-1]=item;else{L.push(item);if(L.length>6)L=[L[0],...L.slice(-5)]}
-  try{localStorage.setItem("soundnative_base",JSON.stringify(L))}catch(e){toast(T("Recording too long to save. Try a shorter one.","التسجيل طويل ومش هيتحفظ. جربي واحد أقصر."))}renderBase()};fr.readAsDataURL(blob)});
-
 /* ================= SCENES ================= */
 const SCENE_SCRIPTS=[
   [["Harvey","What are you doing in my office?","Whaddaya doin-in my office?","إنت بتعمل إيه في مكتبي؟"],
@@ -1541,7 +1494,7 @@ function renderToday(){renderTodayExtra();
    <button class="tile" data-go="review"><span class="k">6 · Review</span><b>${dn?dn+" waiting":"All clear 🎉"}</b></button>
    <button class="tile" data-go="scenes"><span class="k">Bonus · Suits &amp; The Office</span><b>One scene</b><span class="hint" style="margin:0">Shadow 2–3 lines</span></button>`;
   const total=SOUNDS.length+LINKS.length+STRESS.length,done=Object.keys(S.done).length,ch=S.checks||[],avg=ch.length?Math.round(ch.slice(-10).reduce((a,b)=>a+b,0)/Math.min(10,ch.length)):0;
-  $("stats").innerHTML=[[done+"/"+total,"lessons done","درس خلصتيه"],[avg?avg+"%":"—","clear speech (last 10 checks)","وضوح كلامك (آخر ١٠)"],[S.recs||0,"recordings","تسجيل"],[S.items.length,"in review","في المراجعة"]].map(x=>`<div class="stat"><b>${esc(x[0])}</b><span>${x[1]}</span><span class="ar" style="display:block">${x[2]}</span></div>`).join("")}
+  $("stats").innerHTML=[[done+"/"+total,"lessons done","درس خلصتيه"],[avg?avg+"%":"—","clear speech (last 10 checks)","وضوح كلامك (آخر ١٠)"],[S.items.length,"in review","في المراجعة"]].map(x=>`<div class="stat"><b>${esc(x[0])}</b><span>${x[1]}</span><span class="ar" style="display:block">${x[2]}</span></div>`).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){go(b.dataset.go);window.scrollTo({top:0,behavior:"smooth"})}});
 
 /* ================= SETTINGS ================= */
@@ -2072,18 +2025,17 @@ const REDUX_DATA=[
 function initVoiceExtras(){
   if($("shadowBox")&&!$("shadowBox").dataset.init){
     $("shadowBox").dataset.init=1;
-    let si=0,myBlobUrl=null,spd=1,blind=false;
+    let si=0,spd=1,blind=false;
     const drawS=()=>{
       const cur=SHADOW_LINES[si];
       $("shadowBox").innerHTML=`<div class="chips">${SHADOW_LINES.map((x,i)=>`<button class="${i===si?"on":""}" data-si="${i}">${esc(x.c)}</button>`).join("")}</div>
       <div class="ex" style="margin-top:10px">${blind?`<b style="font-size:18px;color:var(--muted)">🙈 Blind Shadowing Mode — listen &amp; repeat purely by ear!</b>`:`<b style="font-size:20px">${esc(cur.en)}</b><div class="hint" style="margin:4px 0">🗣️ ${esc(cur.nat)}</div>`}<div class="ar">${esc(cur.ar)}</div></div>
-      <div class="row"><button class="b" id="shPlay">▶ Native (${spd}×)</button><button class="b alt sm" id="shSpd">${spd===1?"🐢 0.8×":"⚡ 1×"}</button><button class="b alt sm" id="shBlind">${blind?"👁️ Show text":"🙈 Blind mode"}</button><button class="b sun" id="shRec">● Record me</button>${myBlobUrl?`<button class="b" id="shBoth">🔁 Native → Me</button>`:""}</div>
-      ${myBlobUrl?`<div class="wave-box"><div class="hint" style="margin:0 0 4px;font-size:12px"><b>📊 Your Stress &amp; Volume Waveform</b> (tall bars = stressed peaks)</div><canvas id="shWave" class="wave-cv" width="640" height="72"></canvas></div><audio id="shAu" controls src="${myBlobUrl}" style="width:100%;margin-top:10px"></audio>`:""}`;
-      $("shadowBox").querySelectorAll("[data-si]").forEach(b=>b.onclick=()=>{si=+b.dataset.si;myBlobUrl=null;drawS()});
+      <div class="row"><button class="b" id="shPlay">▶ Native (${spd}×)</button><button class="b alt sm" id="shSpd">${spd===1?"🐢 0.8×":"⚡ 1×"}</button><button class="b alt sm" id="shBlind">${blind?"👁️ Show text":"🙈 Blind mode"}</button></div>
+      `;
+      $("shadowBox").querySelectorAll("[data-si]").forEach(b=>b.onclick=()=>{si=+b.dataset.si;drawS()});
       $("shPlay").onclick=()=>say(cur.en,spd);
       $("shSpd").onclick=()=>{spd=spd===1?0.8:1;drawS()};$("shBlind").onclick=()=>{blind=!blind;drawS()};
-      $("shRec").onclick=()=>record($("shRec"),"__shadow",blob=>{if(myBlobUrl)URL.revokeObjectURL(myBlobUrl);myBlobUrl=URL.createObjectURL(blob);drawS();renderWaveform(blob,"shWave")});
-      if($("shBoth"))$("shBoth").onclick=()=>{say(toNativeSpoken(cur.en),spd).then(()=>sleep(250)).then(()=>{const a=$("shAu");if(a){a.currentTime=0;a.play()}})};
+      
     };
     drawS();
   }
@@ -2235,7 +2187,7 @@ function initCSAnalyzer(){
     <div class="row">
       <button class="b sun sm" id="csPlay">▶ Listen (${csSpd===0.9?"1×":"0.75×"})</button>
       <button class="b alt sm" id="csSpd">${csSpd===0.9?"🐢 0.75× Slow":"⚡ 1× Normal"}</button>
-      <button class="b sm" id="csSpeak">🎤 Check My Native Speech</button>
+      
       <button class="b alt sm" id="csAskAI">🤖 Deep-check in ${esc((AI_ACCOUNTS[AI_ACCT]||AI_ACCOUNTS.chatgpt).name)} ↗</button>
     </div>
     <div id="csCoachOut" style="margin-top:10px"></div>
@@ -2244,32 +2196,7 @@ function initCSAnalyzer(){
     $("csPlay").onclick=()=>{if(stopCS)stopCS();stopCS=saySynced(res.txt,csSpd,spans,null,csSpd>=0.85)};
     $("csSpd").onclick=()=>{csSpd=csSpd===0.9?0.75:0.9;if(stopCS)stopCS();renderAnalysis(res.txt)};
     $("csAskAI").onclick=()=>openInAIAccount(AI_ACCT,buildAIPrompt(res.txt));
-    $("csSpeak").onclick=()=>{
-      const t0=Date.now();
-      listen($("csSpeak"),"🎤 Check My Native Speech",said=>{
-        const elapsed=Math.max(0.8,(Date.now()-t0)/1000);
-        const tw=res.items.map(x=>x.tok.replace(/[,.!?:;]/g,""));
-        const hit=align(tw,said);
-        const acc=Math.round(hit.filter(Boolean).length/Math.max(1,tw.length)*100);
-        const stressItems=res.items.filter(x=>x.isContent);
-        const stressHit=stressItems.filter((x)=>{const idxOf=res.items.indexOf(x);return hit[idxOf]}).length;
-        const stressPct=stressItems.length?Math.round(stressHit/stressItems.length*100):100;
-        const wps=(said.trim().split(/\s+/).filter(Boolean).length/elapsed);
-        const flowOk=wps>=1.4||acc>=80;
-        const nativeScore=Math.round(acc*0.55+stressPct*0.30+(flowOk?15:5));
-        const verdict=nativeScore>=85?"🌟 Sounds super natural!":nativeScore>=65?"👍 Good! Smooth out the weak links":"💪 Keep practising — connect the words!";
-        const tipList=[];
-        if(stressPct<80)tipList.push("Hit the blue STRESSED words a little louder and clearer.");
-        if(!flowOk)tipList.push("Speak in one smooth breath without pausing between linked (‿) words.");
-        if(res.foundRedux.length)tipList.push("Try the natural shortcut: "+res.foundRedux.join(", ")+".");
-        $("csCoachOut").innerHTML=`<div class="ex"><div class="row" style="justify-content:space-between;margin-top:0"><b>${verdict}</b><span class="score-ring">Native Score: ${nativeScore}%</span></div>
-        <div style="margin-top:8px">${tw.map((w,i)=>`<span class="w ${hit[i]?"g":"r"}">${esc(w)}</span>`).join(" ")}</div>
-        <div class="hint" style="margin:6px 0 0">You said: "<i>${esc(said)}</i>" · Stress clarity: <b>${stressPct}%</b> · Flow: <b>${flowOk?"Connected":"Choppy"}</b></div>
-        ${tipList.length?`<div class="ar" style="display:block;text-align:start;margin-top:6px">💡 ${esc(tipList.join(" "))}</div>`:""}
-        <div class="row"><button class="b alt sm" id="csCoachAI">🤖 Get detailed AI feedback ↗</button></div></div>`;
-        if(nativeScore>=75)addXP(4);
-        $("csCoachAI").onclick=()=>openInAIAccount(AI_ACCT,`I tried saying this English sentence like a native: "${res.txt}". Speech recognition heard: "${said}". Correct my connected speech, word stress, and reductions, and explain briefly in Egyptian Arabic.`);
-      });
+    
     };
   };
   const defaultCS="What are you going to do about it? I want to pick up a bottle of water for my friend.";
@@ -3954,7 +3881,7 @@ function kReport(box){const k=kid(),days=Object.keys(k.days||{}),wk=Object.entri
 
 /* ================= BOOT ================= */
 applyLang();renderHead();loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
-renderAISet();renderRead();showWF();renderBase();go(MODE==="kids"?"kids":"today");
+renderAISet();renderRead();showWF();go(MODE==="kids"?"kids":"today");
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")}catch(e){}
 }
 </script>
