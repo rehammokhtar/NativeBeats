@@ -334,6 +334,20 @@ body.show-ar .ar-peek{display:none}
   <div id="esGrid" class="lgrid"></div>
 </section>
 
+<section class="panel" id="p-coach">
+  <h2>🤖 AI Coach</h2>
+  <p class="hint">Your personal English pronunciation coach. Get a sentence broken down into natural speech, word stress, linking, weak forms, and practical guidance.</p>
+  <p class="ar">مدربك للإنجليزي: حلّلي أي جملة، وافهمي النبر وربط الكلمات والأصوات الضعيفة، وخدي نصايح عملية للتدريب.</p>
+  <div class="card" id="explainBox">
+    <h3>🤖 Ask Your AI Account (No API Key Needed)</h3>
+    <p class="hint" style="margin:0">Connect with your own ChatGPT, Claude, Gemini, or Grok account — zero cost, no API keys.</p>
+    <p class="ar">وصّلي بحسابك الشخصي في ChatGPT أو Claude أو Gemini أو Grok مجاناً من غير API.</p>
+    <div class="row"><input class="t" id="exIn" placeholder="e.g. What do you want to do about it? (or paste a link)" style="flex:1 1 240px">${typeof 1==="number"?'':''}<button class="b" id="exGo" title="Uses optional API if configured">Explain (API)</button></div>
+    <div class="ai-pills" id="aiAccountBar"></div>
+    <div id="exOut"></div>
+  </div>
+</section>
+
 <section class="panel" id="p-linking">
   <h2>Linking: native secrets</h2>
   <p class="hint">Natives don't say words one by one. They link, drop and merge sounds. Learn each secret, why it happens, then train your mouth.</p>
@@ -364,14 +378,7 @@ body.show-ar .ar-peek{display:none}
     </div>
     <div id="csOut"></div>
   </div>
-  <div class="card" id="explainBox">
-    <h3>🤖 Ask Your AI Account (No API Key Needed)</h3>
-    <p class="hint" style="margin:0">Connect with your own ChatGPT, Claude, Gemini, or Grok account — zero cost, no API keys.</p>
-    <p class="ar">وصّلي بحسابك الشخصي في ChatGPT أو Claude أو Gemini أو Grok مجاناً من غير API.</p>
-    <div class="row"><input class="t" id="exIn" placeholder="e.g. What do you want to do about it? (or paste a link)" style="flex:1 1 240px">${typeof 1==="number"?'':''}<button class="b" id="exGo" title="Uses optional API if configured">Explain (API)</button></div>
-    <div class="ai-pills" id="aiAccountBar"></div>
-    <div id="exOut"></div>
-  </div>
+
   <div id="linking-list" class="lgrid" style="margin-top:16px"></div><div id="linking-lesson" hidden></div>
 </section>
 
@@ -883,7 +890,7 @@ const SCENES=[
  ["The Office","Jim and Dwight","Fast casual English and jokes","The Office Jim Dwight funniest scenes","جيم ودوايت: إنجليزي سريع وهزار"],
  ["The Office","Michael Scott's speeches","Speaking in front of people","The Office Michael Scott speech","خطب مايكل: الكلام قدام ناس"]
 ];
-const NAV=[["today","Today"],["kids","🧒 Kids"],["sounds","Sound contrasts"],["engsounds","🔤 IPA chart"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["pronunciation","🗣️ Pronunciation Studio"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
+const NAV=[["today","Today"],["coach","🤖 AI Coach"],["kids","🧒 Kids"],["sounds","Sound contrasts"],["engsounds","🔤 IPA chart"],["linking","Linking"],["stress","Stress & rhythm"],["reading","Reading"],["ear","👂 Ear gym"],["work","💼 Phrases & Work"],["families","Word families"],["voice","Voice"],["pronunciation","🗣️ Pronunciation Studio"],["scenes","Suits & Office"],["review","Review"],["settings","⚙️"]];
 const KIND={sounds:SOUNDS,linking:LINKS,stress:STRESS};
 
 /* ================= STATE ================= */
@@ -1138,6 +1145,7 @@ async function ai(prompt){try{return parseJSON(await aiRaw(prompt))}catch(e){aiE
 /* ================= NAV ================= */
 const ADULT_NAV_GROUPS=[
   {id:"home",label:"Home",icon:"🏠",items:["today"]},
+  {id:"coach",label:"AI Coach",icon:"🤖",items:["coach"]},
   {id:"learn",label:"Learn sounds",icon:"👂",items:["ear","sounds","engsounds"]},
   {id:"speak",label:"Speak naturally",icon:"🗣️",items:["linking","stress","reading"]},
   {id:"everyday",label:"Everyday English",icon:"💬",items:["work","families","scenes"]},
