@@ -1,21 +1,39 @@
 # NativeBeats
 
-A free, single-file web app for learning English pronunciation and reading like a native speaker:
-sounds, linking (connected speech), stress and rhythm, reading with a "native map", word families,
-voice training, and Suits / The Office scenes. English UI with an Arabic toggle.
+NativeBeats is a browser-based English pronunciation and reading practice app, with English and Arabic learning support.
 
-For adults: 18 sound lessons, 15 linking lessons, 11 stress and rhythm lessons, 12 reading texts,
-Ear gym (level check, sound training, dictation), Work English phrases, and a weak-spots list.
+## Web app structure
 
-Kids section: phonics from zero in two levels (Little 3–5, pictures and sound only; Big 6–9, blending,
-spelling and reading). A 7-step sound journey with badges, 170+ picture words, everyday phrases,
-6 short stories, songs, per-child stars and stickers, and a report with Arabic tips for parents.
+- `index.html` is the **active web app entry point** and the file GitHub Pages should serve.
+- `pronunciation-studio.js` contains the guided Pronunciation Studio used by the current development branch.
+- `sw.js` is the **only active service worker**. The app registers this lowercase filename.
+- `manifest.json` and the root-level icon files provide install metadata and app icons.
+- `NativeBeats.html` is retained as a **legacy snapshot** for reference. It is not the active entry point and should not be used as the Pages homepage.
+- The obsolete uppercase `Sw.js` duplicate has been removed to avoid two competing cache versions.
 
-Updates: the app checks for a new version and shows an "Update now" button. Bump `APP_VER` in
-`index.html` and the cache name in `sw.js` with every release.
+## Run locally
 
-- Open it at https://rehammokhtar.github.io/sound-native/ (served by GitHub Pages from `index.html`).
-- Works in Chrome on Android; the microphone needs https.
-- AI is optional (Gemini, Groq, OpenRouter or any OpenAI-compatible API). The key is stored only in
-  the browser, never in this repository.
-- Progress is saved in the browser; use Settings → Backup to move it to another phone.
+Install dependencies and start the local server:
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the local address printed by the server (normally `http://localhost:3000`).
+
+## GitHub Pages
+
+The intended project-site URL is:
+
+**https://rehammokhtar.github.io/NativeBeats/**
+
+GitHub Pages must be enabled for this repository and configured to publish the intended branch and folder (normally `main` and `/ (root)`). A URL in this README does not itself enable Pages.
+
+The pronunciation improvements are being reviewed in pull requests. They are **not live on the public site** until the relevant changes are approved, merged, and Pages publishes them. This repository cleanup does not merge or deploy anything.
+
+## App notes
+
+- The app is designed for modern browsers; microphone features require a secure HTTPS context.
+- Optional AI integrations require a user-provided key. Do not commit API keys or secrets.
+- Progress is stored in the browser. Use the app's backup feature before changing devices or clearing browser data.
