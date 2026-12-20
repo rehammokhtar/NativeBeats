@@ -1,0 +1,71 @@
+name: NativeBeats pronunciation analysis checks
+
+on:
+  pull_request:
+    paths:
+      - "pronunciation-engine.js"
+      - "pronunciation-feedback.js"
+      - "pronunciation-analysis.js"
+      - "pronunciation-studio.js"
+      - "scripts/generate-pronunciation-targets.py"
+      - "pronunciation-targets/**"
+      - "tests/pronunciation-*.test.mjs"
+      - ".github/workflows/pronunciation-analysis-check.yml"
+  push:
+    branches: [feature/pronunciation-analysis-feedback]
+    paths:
+      - "pronunciation-engine.js"
+      - "pronunciation-feedback.js"
+      - "pronunciation-analysis.js"
+      - "pronunciation-studio.js"
+      - "scripts/generate-pronunciation-targets.py"
+      - "pronunciation-targets/**"
+      - "tests/pronunciation-*.test.mjs"
+      - ".github/workflows/pronunciation-analysis-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check pronunciation-engine.js
+          node --check pronunciation-feedback.js
+          node --check pronunciation-analysis.js
+          node --check pronunciation-studio.js
+      - name: Run assessment and feedback tests
+        run: node --test tests/pronunciation-*.test.mjs
+
+  generate-and-validate-targets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check out pinned Pronunciada frontend
+        uses: actions/checkout@v4
+        with:
+          repository: moglearn/pronunciada
+          ref: 8f449b5eac5546f29ae0bfd5462209bdc1b7a4e0
+          path: .tools/pronunciada
+      - name: Install pinned target generator
+        run: python -m pip install -e .tools/pronunciada
+      - name: Generate and validate fixed English targets
+        run: |
+          python scripts/generate-pronunciation-targets.py --upstream-dir .tools/pronunciada
+          python -c "import json; d=json.load(open('pronunciation-targets/en.json', encoding='utf-8')); assert len(d)==3; print('Generated', len(d), 'English targets')"
+      - name: Upload generated target pack for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: nativebeats-pronunciation-targets-en
+          path: pronunciation-targets/en.json
+          if-no-files-found: error
+          retention-days: 7
