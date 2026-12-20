@@ -1,0 +1,56 @@
+{
+ "model": "zipa-small-crctc-500k",
+ "layout": "sherpa-onnx offline zipformer CTC (--zipformer-ctc-model, --tokens)",
+ "files": [
+  {
+   "file": "model.q4.onnx",
+   "bytes": 52322762,
+   "sha256": "e1f94366f622e0184c6708a736f48c6e6b6795b9c6ae263b9a720b2e50fdd546",
+   "licence": "CC-BY-4.0",
+   "source": "https://huggingface.co/kimitonatsu/pronunciada/resolve/5859863ba5b627e5690c5ac707be723af2ea2f7f/zipa-small-crctc-500k/model.q4.onnx + metadata entries appended"
+  },
+  {
+   "file": "model.q4.scoring.onnx",
+   "bytes": 52323977,
+   "sha256": "b1daf6225cd93a792c7ea2b7159eb8fed11945a38a0af4deaabea06884228308",
+   "licence": "CC-BY-4.0",
+   "source": "model.q4.onnx + graph outputs ['enc0', 'enc1', 'enc2', 'enc3', 'enc4', 'enc5', 'final'] (pronunciada.acoustic.write_with_graph_outputs)"
+  },
+  {
+   "file": "tokens.txt",
+   "bytes": 769,
+   "sha256": "f8e042a0c9130532b22d03ec7cae2f75a23fbec70c450c31a8efb51787b2b8fe",
+   "licence": "CC-BY-4.0",
+   "source": "https://huggingface.co/anyspeech/zipa-small-crctc-500k/resolve/main/tokens.txt (= pronunciada/data/zipa_tokens.txt)"
+  },
+  {
+   "file": "MODEL_CARD.md",
+   "bytes": 2430,
+   "sha256": "d751183761beafeff575a526607eabde50bc1e61e23a862e09a2b7a9786e6196",
+   "licence": "Apache-2.0",
+   "source": "written by scripts/export_sherpa_onnx.py"
+  }
+ ],
+ "metadata": {
+  "model.q4.onnx": {
+   "kept": {
+    "model_type": "zipformer2_ctc",
+    "version": "1",
+    "model_author": "k2-fsa",
+    "comment": "non-streaming zipformer2 CTC"
+   },
+   "added": {
+    "model_name": "zipa-small-crctc-500k",
+    "url": "https://huggingface.co/anyspeech/zipa-small-crctc-500k",
+    "license": "CC-BY-4.0",
+    "language": "multilingual (IPA phone recognition)",
+    "vocab_size": "127",
+    "subsampling_factor": "2",
+    "frame_shift_ms": "20",
+    "feature": "kaldi fbank 80 bins, 16 kHz, 25 ms / 10 ms, povey, preemph 0.97, dither 0, snip_edges false, low 20 Hz, high -400 Hz, log power, no normalisation",
+    "packaged_by": "pronunciada scripts/export_sherpa_onnx.py"
+   }
+  }
+ },
+ "checks": {}
+}
