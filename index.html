@@ -2225,8 +2225,6 @@ function initCSAnalyzer(){
     $("csPlay").onclick=()=>{if(stopCS)stopCS();stopCS=saySynced(res.txt,csSpd,spans,null,csSpd>=0.85)};
     $("csSpd").onclick=()=>{csSpd=csSpd===0.9?0.75:0.9;if(stopCS)stopCS();renderAnalysis(res.txt)};
     $("csAskAI").onclick=()=>openInAIAccount(AI_ACCT,buildAIPrompt(res.txt));
-    
-    };
   };
   const defaultCS="What are you going to do about it? I want to pick up a bottle of water for my friend.";
   $("csSample").onclick=()=>{$("csIn").value=defaultCS;renderAnalysis(defaultCS)};
