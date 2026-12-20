@@ -2115,14 +2115,15 @@ function renderAIAccountBar(){
 if($("aiAcctSel")){
   $("aiAcctSel").value=AI_ACCT;
   $("aiAcctSel").onchange=()=>{AI_ACCT=$("aiAcctSel").value;try{localStorage.setItem("nativebeats_ai_acct",AI_ACCT)}catch(e){};renderAIAccountBar();
+if($("aiAcctMsg")){$("aiAcctMsg").className="msg ok";$("aiAcctMsg").textContent="✓ Default AI account saved"}};
+}
+renderAIAccountBar();
+
 window.NativeBeatsAI = {
   isConfigured: () => AI.p !== "none" && Boolean(AI.key),
   run: async prompt => parseJSON(await aiRaw(prompt)),
   openPrompt: prompt => openInAIAccount(AI_ACCT, prompt)
 };
-if($("aiAcctMsg")){$("aiAcctMsg").className="msg ok";$("aiAcctMsg").textContent="✓ Default AI account saved"}};
-}
-renderAIAccountBar();
 
 const TRICKY_PRON={
   was:"waz",were:"wur",said:"sed",says:"sez",does:"duz",done:"dun",one:"wun",two:"too",
