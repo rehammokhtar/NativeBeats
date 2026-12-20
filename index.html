@@ -1357,6 +1357,9 @@ function showWF(){const f=WF[S.wf%WF.length];
   $("wfList").innerHTML=WF.map((x,i)=>`<button class="${i===S.wf%WF.length?"on":""}" data-i="${i}">${x.r}</button>`).join("");
   $("wfRoot").textContent=f.r;
   $("wfForms").innerHTML=f.f.map(x=>`<button class="form" data-say="${esc(x[0])}" data-rate="0.8"><i style="background:${TAG[x[1]]}">${x[1]}</i>${sylHTML(x[0])}<span class="ar" style="display:block">${esc(x[2])}</span></button>`).join("");
+  document.getElementById("wfAiCoach")?.remove();
+  $("wfForms").insertAdjacentHTML("afterend",`<div class="card" id="wfAiCoach"><b>🤖 Practise this word family with AI Coach</b><p class="hint" style="margin:4px 0 8px">Build and use related word forms in a short guided round.</p><button type="button" class="b sun sm" id="wfAiCoachBtn">🎯 Practise this word family</button></div>`);
+  $("wfAiCoachBtn").onclick=()=>window.dispatchEvent(new CustomEvent("nativebeats:ai-practice",{detail:{source:"Word family lesson",title:"Word family · "+f.r,focus:"Word formation, parts of speech, syllables and using related forms in context",explanation:"This lesson explores the root and its related forms, including how word class and meaning change.",why:"Recognising word families helps learners build vocabulary and choose accurate forms when speaking and writing.",tip:"Say the root and each form aloud, notice the stress pattern, then use one form in a complete sentence.",examples:f.f.map(x=>x[0]+" ("+x[1]+"): "+x[2]),contrasts:f.q.map(q=>q[0]+" → "+q[1]),accent:"English pronunciation; respect the selected SSBE or General American reference."}}));
   const others=shuffle(WF.filter(x=>x!==f)).slice(0,2);
   W={qs:f.q.map(q=>[q,f]).concat(others.map(o=>[pick(o.q),o])),i:0};showWQ()}
 function showWQ(){const [q,f]=W.qs[W.i];$("wfProg").textContent=(W.i+1)+" / "+W.qs.length+(f!==WF[S.wf%WF.length]?" · review: "+f.r:"");
@@ -1452,6 +1455,7 @@ function openScene(i){
         <button class="b sun sm" id="scPlayAll">▶ Play Full Scene (Synced)</button>
         <button class="b alt sm" id="scCopyTr">📋 Copy Transcript</button>
         <button class="b alt sm" id="scAnalyzeAll">🔍 Analyze Connected Speech</button>
+        <button class="b sun sm" id="scAiCoach">🤖 Practise this scene with AI Coach</button>
       </div>
       <div id="scLinesBox" style="margin-top:12px">${lines.map(([sp,en,snd,ar],li)=>`<div class="ex" data-scli="${li}">
         <div class="row" style="justify-content:space-between;margin-top:0"><b>${esc(sp)}</b><div class="row" style="margin:0"><button class="b alt sm" data-scsay="${li}">🔊 Hear</button><button class="b alt sm" data-add="${esc(en)}">⭐ Review</button></div></div>
@@ -1465,6 +1469,7 @@ function openScene(i){
       </div>
     </div>
   </div>`;
+  $("scAiCoach").onclick=()=>window.dispatchEvent(new CustomEvent("nativebeats:ai-practice",{detail:{source:"Scene-based speaking lesson",title:x[0]+" · "+x[1],focus:x[2],explanation:x[4],why:"The scene gives a real conversational context for practising meaning, natural rhythm and connected speech.",tip:"Choose one short line, listen, say it aloud privately, then type how you would respond in the same situation.",examples:lines.slice(0,8).map(([sp,en])=>sp+": "+en),contrasts:lines.slice(0,6).map(([sp,en,snd])=>en+" · natural rhythm: "+snd),accent:"Use the selected English accent reference."}}));
   $("scBack").onclick=()=>{if(stopSc)stopSc();hush();renderSceneList()};
   $("scSrcToggle").onclick=e=>{const b=e.target.closest("[data-scsrc]");if(!b)return;vidSrc=b.dataset.scsrc;$("scSrcToggle").querySelectorAll("[data-scsrc]").forEach(x=>x.classList.toggle("on",x===b));$("scYTFrame").src=srcUrl(vidSrc)};
   $("scLoadYT").onclick=()=>{const v=($("scCustomYT").value||"").trim(),dm=v.match(/(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)([a-zA-Z0-9]+)/),yt=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);if(dm){$("scYTFrame").src="https://www.dailymotion.com/embed/video/"+dm[1];toast("✓ Dailymotion video loaded in app!")}else if(yt){$("scYTFrame").src="https://www.youtube.com/embed/"+yt[1]+"?rel=0";toast("✓ YouTube video loaded in app!")}else toast("Paste a valid Dailymotion or YouTube link")};
@@ -1989,7 +1994,8 @@ const WORK={
 let workCat="chunks";
 function renderWork(){const c=WORK[workCat];
   $("workCats").innerHTML=Object.entries(WORK).map(([k,x])=>`<button class="${k===workCat?"on":""}" data-w="${k}">${x.e} ${x.t}</button>`).join("");
-  $("workList").innerHTML=`<p class="ar">${esc(c.ar)}</p>`+c.items.map(x=>{const an=analyzeConnectedText(x[0]);const m=an?an.items.map((it,wi)=>`${renderWordSpan(it.tok,"k-wd "+(it.isContent?"cs-stress":it.isWeak?"cs-weak":""))}${it.linkType?`<button type="button" class="cs-link" style="border:0;background:none;font:inherit" data-csrule="${esc(it.linkType)}" data-cspair="${esc(it.tok+" "+(an.items[wi+1]?an.items[wi+1].tok:""))}">‿</button>`:" "}`).join(""):esc(x[0]);return `<div class="ex"><div class="ex-t">${m}</div><div class="sl">sounds like: <b>${esc(x[1])}</b></div><p class="ar">${esc(x[2])}</p>${pw(x[0])}</div>`}).join("")}
+  $("workList").innerHTML=`<p class="ar">${esc(c.ar)}</p>`+c.items.map(x=>{const an=analyzeConnectedText(x[0]);const m=an?an.items.map((it,wi)=>`${renderWordSpan(it.tok,"k-wd "+(it.isContent?"cs-stress":it.isWeak?"cs-weak":""))}${it.linkType?`<button type="button" class="cs-link" style="border:0;background:none;font:inherit" data-csrule="${esc(it.linkType)}" data-cspair="${esc(it.tok+" "+(an.items[wi+1]?an.items[wi+1].tok:""))}">‿</button>`:" "}`).join(""):esc(x[0]);return `<div class="ex"><div class="ex-t">${m}</div><div class="sl">sounds like: <b>${esc(x[1])}</b></div><p class="ar">${esc(x[2])}</p>${pw(x[0])}</div>`}).join("")+`<section class="card"><h3>🤖 Practise this topic with AI Coach</h3><p class="hint">Use the phrases in this category in a realistic, guided speaking round.</p><button type="button" class="b sun" id="workAiCoachBtn">🎯 Practise ${esc(c.t)} with AI Coach</button></section>`;
+  $("workAiCoachBtn").onclick=()=>window.dispatchEvent(new CustomEvent("nativebeats:ai-practice",{detail:{source:"Everyday English lesson",title:"Everyday English · "+c.t,focus:"Natural phrasing, connected speech, reductions and confident everyday responses",explanation:c.ar,why:"Practising complete phrases in context helps make useful language easier to retrieve in real conversations.",tip:"Listen to each phrase, notice the stressed words and reductions, then answer naturally without translating word by word.",examples:c.items.map(x=>x[0]+" · "+x[1]),contrasts:c.items.slice(0,5).map(x=>x[0]+" → "+x[2]),accent:"Use the selected English accent reference."}}));}
 $("workCats").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){workCat=b.dataset.w;renderWork()}});
 
 /* ================= EAR GYM ================= */
