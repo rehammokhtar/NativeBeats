@@ -70,9 +70,68 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  build-local-pronunciada-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check out pinned Pronunciada source
+        uses: actions/checkout@v4
+        with:
+          repository: moglearn/pronunciada
+          ref: 8f449b5eac5546f29ae0bfd5462209bdc1b7a4e0
+          path: .tools/pronunciada
+      - name: Install Python scoring and bundle tools
+        run: python -m pip install -e .tools/pronunciada
+      - name: Set up pinned Emscripten SDK
+        uses: emscripten-core/setup-emsdk@v15
+        with:
+          version: 4.0.23
+      - name: Export the pinned q4 scoring model and English bundle
+        run: |
+          mkdir -p "$RUNNER_TEMP/pronunciada-models"
+          python .tools/pronunciada/scripts/export_sherpa_onnx.py --out "$RUNNER_TEMP/pronunciada-models" --scoring
+          python .tools/pronunciada/scripts/export_cpp_bundle.py --lang en --out "$RUNNER_TEMP/pronunciada-models"
+      - name: Build the single-thread browser WebAssembly runtime
+        run: bash .tools/pronunciada/cpp/build-wasm-simd.sh
+      - name: Package same-origin English assessment assets with notices
+        run: |
+          set -euo pipefail
+          OUT=".package/vendor/pronunciada"
+          WASM=".tools/pronunciada/cpp/build-wasm-simd/install/bin/wasm"
+          MODELS="$RUNNER_TEMP/pronunciada-models"
+          mkdir -p "$OUT/en"
+          cp "$WASM/pronunciada-wasm-main.js" "$OUT/"
+          cp "$WASM/pronunciada-wasm-main.wasm" "$OUT/"
+          cp ".tools/pronunciada/cpp/wasm/pronunciada.js" "$OUT/"
+          cp "$MODELS/model.q4.scoring.onnx" "$OUT/en/model.onnx"
+          cp "$MODELS/pronunciada-en.bin" "$OUT/en/"
+          cp ".tools/pronunciada/LICENSE" "$OUT/"
+          cp ".tools/pronunciada/NOTICE" "$OUT/"
+          cp ".tools/pronunciada/pronunciada/data/lex/LICENSE.txt" "$OUT/CMUDICT-LICENSE.txt"
+          cp ".tools/pronunciada/docs/LICENSING.md" "$OUT/"
+          cp "$MODELS/MODEL_CARD.md" "$OUT/en/"
+          cp "$MODELS/manifest.json" "$OUT/en/model-manifest.json"
+          (cd "$OUT" && sha256sum pronunciada.js pronunciada-wasm-main.js pronunciada-wasm-main.wasm en/model.onnx en/pronunciada-en.bin > SHA256SUMS)
+          test -s "$OUT/pronunciada.js"
+          test -s "$OUT/pronunciada-wasm-main.js"
+          test -s "$OUT/pronunciada-wasm-main.wasm"
+          test -s "$OUT/en/model.onnx"
+          test -s "$OUT/en/pronunciada-en.bin"
+          du -h "$OUT" "$OUT/en/"*
+      - name: Upload pinned local runtime for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: nativebeats-pronunciada-runtime-en
+          path: .package/vendor/
+          if-no-files-found: error
+          retention-days: 7
+
   commit-generated-target-pack:
     if: github.event_name == 'push'
-    needs: generate-and-validate-targets
+    needs: [generate-and-validate-targets, build-local-pronunciada-runtime]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -85,16 +144,23 @@ jobs:
         with:
           name: nativebeats-pronunciation-targets-en
           path: .generated
-      - name: Commit the generated target pack to this feature branch
+      - name: Download built local runtime assets
+        uses: actions/download-artifact@v4
+        with:
+          name: nativebeats-pronunciada-runtime-en
+          path: .generated/runtime
+      - name: Commit generated targets and runtime assets to this feature branch
         run: |
-          mkdir -p pronunciation-targets
+          set -euo pipefail
+          mkdir -p pronunciation-targets vendor
           cp .generated/en.json pronunciation-targets/en.json
+          cp -R .generated/runtime/pronunciada vendor/pronunciada
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -z "$(git status --porcelain -- pronunciation-targets/en.json)" ]; then
-            echo "Generated target pack is unchanged."
+          if [ -z "$(git status --porcelain -- pronunciation-targets/en.json vendor/pronunciada)" ]; then
+            echo "Generated targets and local runtime assets are unchanged."
             exit 0
           fi
-          git add pronunciation-targets/en.json
-          git commit -m "Add generated Pronunciada English phrase targets"
+          git add pronunciation-targets/en.json vendor/pronunciada
+          git commit -m "Add pinned local Pronunciada runtime and English targets"
           git push origin "HEAD:${GITHUB_REF_NAME}"
