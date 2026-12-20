@@ -5,6 +5,7 @@ on:
     paths:
       - "index.html"
       - "pronunciation-studio.js"
+      - "lesson-ai-practice.js"
       - ".github/workflows/pronunciation-analysis-check.yml"
   push:
     branches: [feature/pronunciation-analysis-feedback]
@@ -25,7 +26,34 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check pronunciation-studio.js
+        run: |
+          node --check pronunciation-studio.js
+          node --check lesson-ai-practice.js
+      - name: Check app and coaching integration
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const studio = fs.readFileSync('pronunciation-studio.js', 'utf8');
+          const coach = fs.readFileSync('lesson-ai-practice.js', 'utf8');
+          const inline = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)]
+            .map(match => match[1]).filter(text => text.trim());
+          if (!inline.length) throw new Error('No inline app script found');
+          fs.writeFileSync('/tmp/nativebeats-inline.js', inline[0]);
+          const syntax = spawnSync(process.execPath, ['--check', '/tmp/nativebeats-inline.js'], { encoding: 'utf8' });
+          if (syntax.status !== 0) throw new Error(syntax.stderr || 'Inline app syntax failed');
+          const checks = [
+            ['AI Coach destination', html.includes('id="p-coach"')],
+            ['generic lesson AI action', html.includes('id="lessonAiCoachBtn"')],
+            ['AI bridge without exposing API key', html.includes('window.NativeBeatsAI = {') && !html.includes('getKey:')],
+            ['Pronunciation Studio AI action', studio.includes('id="ps-ai-coach"')],
+            ['shared lesson coaching event', coach.includes('nativebeats:ai-practice')],
+            ['no audio recording in coach module', !coach.includes('MediaRecorder') && !coach.includes('getUserMedia')]
+          ];
+          for (const [name, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'}: ${name}`);
+          if (checks.some(([, ok]) => !ok)) process.exit(1);
+          NODE
       - name: Check learner-facing scope
         run: |
           ! grep -q "pronunciation-analysis.js" index.html
