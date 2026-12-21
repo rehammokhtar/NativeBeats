@@ -1526,7 +1526,7 @@ function openScene(i){
   const host=$("scList"),x=SCENES[i],lines=SCENE_SCRIPTS[i]||[];if(!host||!x)return;
   const fullTranscript=lines.map(([sp,en])=>`${sp}: ${en}`).join("\n");
   let stopSc=null;
-  const sceneVideoId=SCENE_YT[i]||"NE7ULwzbLEk";
+  let sceneVideoId=SCENE_YT[i]||"NE7ULwzbLEk";
   const sceneTimesKey="nativebeats_scene_times_"+i;
   let sceneTimes={};try{sceneTimes=JSON.parse(localStorage.getItem(sceneTimesKey)||"{}")||{}}catch(e){}
   const srcUrl=(start=0)=>`https://www.youtube.com/embed/${sceneVideoId}?rel=0&start=${Math.max(0,Math.floor(Number(start)||0))}`;
@@ -1578,7 +1578,7 @@ function openScene(i){
     $("scYTFrame").src=srcUrl(start);
     host.querySelectorAll("[data-scli]").forEach(row=>row.classList.toggle("cs-now",+row.dataset.scli===li));
   };
-  $("scLoadYT").onclick=()=>{const v=($("scCustomYT").value||"").trim(),dm=v.match(/(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)([a-zA-Z0-9]+)/),yt=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);if(dm){sceneVideoIds.dm=dm[1];$("scOpenDm").href="https://www.dailymotion.com/video/"+dm[1];if(dmPlayerId){vidSrc="dm";$("scYTFrame").src=srcUrl("dm");toast("Dailymotion video loaded.")}else{toast("Save your Dailymotion Player ID to embed this video.")}}else if(yt){sceneVideoIds.yt=yt[1];vidSrc="yt";$("scYTFrame").src=srcUrl("yt");toast("YouTube video loaded.")}else toast("Paste a valid Dailymotion or YouTube link")};
+
   const copyFn=async()=>{try{await navigator.clipboard.writeText(fullTranscript);toast("✓ Transcript copied!")}catch(e){$("scTrArea").select();document.execCommand("copy");toast("✓ Transcript copied!")}};
   $("scCopyTr").onclick=copyFn;$("scCopyTr2").onclick=copyFn;
   $("scAnalyzeAll").onclick=()=>{if($("csIn")){$("csIn").value=lines.map(l=>l[1]).join(" ");go("linking");$("csRun")&&$("csRun").click()}};
