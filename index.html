@@ -1543,11 +1543,16 @@ function openScene(i){
       <h3 style="margin:6px 0 4px">${esc(x[1])}</h3>
       <p class="hint" style="margin:0">${esc(x[2])}</p><p class="ar">${esc(x[4])}</p>
       <div class="chips" id="scSrcToggle" style="margin-top:10px;margin-bottom:0">
-        <button type="button" class="on" data-scsrc="dm">📺 Dailymotion (No Error 153)</button>
-        <button type="button" data-scsrc="yt">▶️ YouTube (GitHub Pages)</button>
+        <button type="button" data-scsrc="dm">📺 Dailymotion</button>
+        <button type="button" class="on" data-scsrc="yt">▶️ YouTube</button>
       </div>
+      <div class="row" style="margin-top:8px">
+        <input class="t" id="scDmPlayerId" value="${esc(dmPlayerId)}" placeholder="Dailymotion Player ID (required to embed)" style="flex:1 1 220px">
+        <button class="b alt sm" id="scSaveDmPlayer">Save Player ID</button>
+      </div>
+      <p class="note" style="margin:4px 0 0">Dailymotion embeds need a Player ID from Dailymotion Studio. Use the direct link below if you do not have one.</p>
       <div style="position:relative;width:100%;padding-top:56.25%;border-radius:16px;overflow:hidden;margin-top:8px;background:#000;box-shadow:0 8px 24px rgba(0,0,0,.18)">
-        <iframe referrerpolicy="strict-origin-when-cross-origin" id="scYTFrame" src="${srcUrl("dm")}" title="${esc(x[1])}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        <iframe referrerpolicy="strict-origin-when-cross-origin" id="scYTFrame" src="${srcUrl(vidSrc)}" title="${esc(x[1])}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
       </div>
       <div class="row" style="margin-top:8px"><input class="t" id="scCustomYT" placeholder="Optional: paste any Dailymotion or YouTube clip URL" style="flex:1 1 220px"><button class="b alt sm" id="scLoadYT">▶ Load Video</button></div>
       <div class="row">
