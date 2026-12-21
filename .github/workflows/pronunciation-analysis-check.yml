@@ -62,7 +62,7 @@ jobs:
             ['Adults navigation uses grouped dropdown', html.includes('function renderAdultSubnav(current)') && html.includes('Choose an Adults section')],
             ['Kids navigation uses age-specific dropdown', html.includes('function renderKidsSubnav(level,current)') && html.includes('Choose a Kids learning section')],
             ['duplicate Kids tab navigation removed', !html.includes('data-knav=') && !html.includes('data-kb=')],
-            ['Kids level changes refresh navigation options', html.includes('renderKidsSubnav(kid().lv,window._kTab||"home")')]
+            ['Kids level changes refresh navigation options', html.includes('function refreshKidsNav()') && html.includes('refreshKidsNav();kHead();kHome();')]
           ];
           for (const [name, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'}: ${name}`);
           if (checks.some(([, ok]) => !ok)) process.exit(1);
