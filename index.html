@@ -1095,8 +1095,8 @@ function makeDict(){
     active(){return state!=="idle"},
     onPartial:h=>sub("p",h),onFinal:h=>sub("f",h),onState:h=>sub("s",h)}}
 const dict=makeDict();
-function listen(btn,label,onDone,keep){
-  if(!dict){toast(T("Speech check needs Chrome. You can still record yourself and compare.","تقييم الكلام محتاج Chrome. تقدري برضه تسجلي صوتك وتقارني."));return}
+function listen(btn,label,onDone,keep,onFail){
+  if(!dict){toast(T("Speech check needs Chrome. You can still record yourself and compare.","تقييم الكلام محتاج Chrome. تقدري برضه تسجلي صوتك وتقارني."));if(onFail)onFail("unsupported");return}
   if(dict.active()){dict.stop();return}
   hush();let txt="";
   const offF=dict.onFinal(e=>{txt+=e.text});
@@ -1104,7 +1104,7 @@ function listen(btn,label,onDone,keep){
     if(e.state==="listening"){btn.classList.add("rec");btn.textContent=T("■ Done","■ خلصت")}
     if(e.state==="idle"){btn.classList.remove("rec");btn.textContent=label;offF();offS();
       if(e.reason==="not_granted")toast(T("Microphone blocked. Allow it in Chrome's site settings.","المايك مقفول. اسمحي بيه من إعدادات الموقع في Chrome."));
-      if(txt.trim())onDone(txt.trim());else if(e.reason==="stopped"||e.reason==="viewer_stopped")toast(T("I didn't hear anything. Try again, a bit louder.","ماسمعتش حاجة. جربي تاني بصوت أعلى شوية."))}});
+      if(txt.trim())onDone(txt.trim());else{if(e.reason==="stopped"||e.reason==="viewer_stopped")toast(T("I didn't hear anything. Try again, a bit louder.","ماسمعتش حاجة. جربي تاني بصوت أعلى شوية."));if(onFail)onFail(e.reason||"no-speech")}}});
   dict.start({keep:!!keep}).catch(()=>{});
 }
 
@@ -1309,6 +1309,8 @@ function openLesson(k,i){curLesson=k+i;try{localStorage.setItem("soundnative_las
         feedback.textContent = missing.length===0
           ? T("I heard: "+heard+". Nice match. Try the next example.","سمعت: "+heard+". تطابق كويس. جربي المثال اللي بعده.")
           : T("I heard: "+heard+". Try again, focusing on: "+missing.join(", ")+".","سمعت: "+heard+". جربي تاني وركزي على: "+missing.join("، ")+".");
+      },false,reason => {
+        feedback.textContent = reason==="unsupported" ? T("Speech recognition is unavailable in this browser. Try Chrome.","التعرف على الكلام غير متاح في المتصفح ده. جربي Chrome.") : reason==="not_granted" ? T("Allow microphone access, then try again.","اسمحي باستخدام المايك وجربي تاني.") : T("I couldn't recognize that. Try speaking a little louder.","ماقدرتش أتعرف على الكلام. جربي تتكلمي بصوت أعلى شوية.");
       });
     };
   });
