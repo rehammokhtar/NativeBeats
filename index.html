@@ -1325,17 +1325,33 @@ function renderRead(){
     accent:"Use the learner's selected device English voice as the listening reference."
   }}));
 }
-$("rdCats").addEventListener("click",e=>{const b=e.target.closest("[data-rcat]");if(b){rdCat=b.dataset.rcat;rdStop=true;hush();renderRead()}});
-$("rdList").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.rd=+b.dataset.i;save();rdStop=true;hush();renderRead()}});
+$("rdCats").addEventListener("click",e=>{const b=e.target.closest("[data-rcat]");if(b){rdCat=b.dataset.rcat;cancelReadGroups();renderRead()}});
+$("rdList").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.rd=+b.dataset.i;save();cancelReadGroups();renderRead()}});
 $("rdView").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rdView=b.dataset.v;[...$("rdView").children].forEach(x=>x.classList.toggle("on",x===b));renderRead()});
 $("rdSpeed").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rdRate=+b.dataset.r;[...$("rdSpeed").children].forEach(x=>x.classList.toggle("on",x===b))});
+let rdPlaybackToken=0,rdActiveButton=null;
+function cancelReadGroups(){
+  rdPlaybackToken++;rdStop=true;hush();
+  if(rdActiveButton){delete rdActiveButton.dataset.on;rdActiveButton.textContent=rdActiveButton.dataset.idleLabel||"▶ Listen";rdActiveButton=null}
+  $("rdText")?.querySelectorAll(".grp.now").forEach(x=>x.classList.remove("now"));
+}
 async function readGroups(echo,btn,label){
-  if(btn.dataset.on){rdStop=true;hush();return}
-  rdStop=false;btn.dataset.on=1;btn.textContent=T("■ Stop","■ وقفي");
+  if(rdActiveButton===btn&&btn.dataset.on){cancelReadGroups();return}
+  cancelReadGroups();
+  const token=rdPlaybackToken;
+  rdStop=false;rdActiveButton=btn;btn.dataset.idleLabel=label;btn.dataset.on=1;btn.textContent=T("■ Stop","■ وقفي");
   const P=PASSAGES[S.rd%PASSAGES.length],gs=groups(P.m),els=[...$("rdText").querySelectorAll(".grp")];
-  for(let i=0;i<gs.length&&!rdStop;i++){els.forEach(x=>x.classList.remove("now"));els[i]&&els[i].classList.add("now");await say(plain(gs[i]),rdRate);
-    if(echo&&!rdStop)await sleep(Math.max(1600,plain(gs[i]).split(" ").length*520))}
-  els.forEach(x=>x.classList.remove("now"));delete btn.dataset.on;btn.textContent=label;if(!rdStop)addXP(echo?5:2)}
+  for(let i=0;i<gs.length&&token===rdPlaybackToken&&!rdStop;i++){
+    els.forEach(x=>x.classList.remove("now"));els[i]&&els[i].classList.add("now");
+    await say(plain(gs[i]),rdRate);
+    if(token!==rdPlaybackToken||rdStop)return;
+    if(echo)await sleep(Math.max(1600,plain(gs[i]).split(" ").length*520));
+  }
+  if(token!==rdPlaybackToken)return;
+  els.forEach(x=>x.classList.remove("now"));
+  delete btn.dataset.on;btn.textContent=label;rdActiveButton=null;
+  if(!rdStop)addXP(echo?5:2);
+}
 $("rdPlay").onclick=()=>readGroups(false,$("rdPlay"),"▶ Listen");
 $("rdEcho").onclick=()=>readGroups(true,$("rdEcho"),"🔁 Echo: repeat each part");
 let rdFluStart=0,rdFluTick=null,rdFluBest={};
@@ -3535,12 +3551,13 @@ function kSongs(box,lv){
       const ws=parsed[li].words;
       const wi=Math.min(ws.length-1,Math.max(0,Math.floor(lineFrac*ws.length)));
       paintState(li,wi);
-      if(!au.paused&&!au.ended)raf=requestAnimationFrame(syncToAudio);
+      // Keep exactly one animation loop; timeupdate may also call this function.
+      if(!au.paused&&!au.ended&&!raf)raf=requestAnimationFrame(()=>{raf=0;syncToAudio()});
     };
     au.onloadedmetadata=()=>{if(stEl.isConnected&&!audioFailed)stEl.textContent=`Ready (${Math.round(au.duration||song.dur)}s) — press ▶ Play Song to hear original BabyTV audio with synced lyrics.`};
-    au.onplay=()=>{stopAllSync();playBtn.textContent="⏸ Pause Song";ttsBtn.textContent="🗣️ Read & Sync Lyrics";paintState(0,0);raf=requestAnimationFrame(syncToAudio)};
-    au.onpause=()=>{playBtn.textContent="▶ Play Song + Sync Lyrics";cancelAnimationFrame(raf)};
-    au.onended=()=>{playBtn.textContent="▶ Play Song + Sync Lyrics";cancelAnimationFrame(raf);paintState(parsed.length,0);star(1,2);cheer();kDone("chants")};
+    au.onplay=()=>{stopAllSync();playBtn.textContent="⏸ Pause Song";ttsBtn.textContent="🗣️ Read & Sync Lyrics";paintState(0,0);syncToAudio()};
+    au.onpause=()=>{playBtn.textContent="▶ Play Song + Sync Lyrics";cancelAnimationFrame(raf);raf=0};
+    au.onended=()=>{playBtn.textContent="▶ Play Song + Sync Lyrics";cancelAnimationFrame(raf);raf=0;paintState(parsed.length,0);star(1,2);cheer();kDone("chants")};
     au.ontimeupdate=syncToAudio;
     au.onerror=()=>{audioFailed=true;if(stEl.isConnected)stEl.textContent="BabyTV audio stream blocked/offline — use 🗣️ Read & Sync Lyrics below for word-by-word sync!"};
     $("sgBk").onclick=()=>{stopPlay();draw()};
