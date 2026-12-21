@@ -1554,7 +1554,7 @@ function openScene(i){
       <div style="position:relative;width:100%;padding-top:56.25%;border-radius:16px;overflow:hidden;margin-top:8px;background:#000;box-shadow:0 8px 24px rgba(0,0,0,.18)">
         <iframe referrerpolicy="strict-origin-when-cross-origin" id="scYTFrame" src="${srcUrl(vidSrc)}" title="${esc(x[1])}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
       </div>
-      <div class="row" style="margin-top:8px"><input class="t" id="scCustomYT" placeholder="Optional: paste any Dailymotion or YouTube clip URL" style="flex:1 1 220px"><button class="b alt sm" id="scLoadYT">▶ Load Video</button></div>
+      <div class="row" style="margin-top:8px"><input class="t" id="scCustomYT" placeholder="Optional: paste any Dailymotion or YouTube clip URL" style="flex:1 1 220px"><button class="b alt sm" id="scLoadYT">▶ Load Video</button><a class="b alt sm" id="scOpenDm" href="https://www.dailymotion.com/video/${sceneVideoIds.dm}" target="_blank" rel="noopener noreferrer">↗ Open Dailymotion</a></div>
       <div class="row">
         <button class="b sun sm" id="scPlayAll">▶ Play Full Scene (Synced)</button>
         <button class="b alt sm" id="scCopyTr">📋 Copy Transcript</button>
@@ -1606,7 +1606,7 @@ function openScene(i){
     $("scYTFrame").src=srcUrl(vidSrc,start);
     host.querySelectorAll("[data-scli]").forEach(row=>row.classList.toggle("cs-now",+row.dataset.scli===li));
   };
-  $("scLoadYT").onclick=()=>{const v=($("scCustomYT").value||"").trim(),dm=v.match(/(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)([a-zA-Z0-9]+)/),yt=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);if(dm){sceneVideoIds.dm=dm[1];if(dmPlayerId){vidSrc="dm";$("scYTFrame").src=srcUrl("dm");toast("Dailymotion video loaded.")}else{toast("Save your Dailymotion Player ID to embed this video.")}}else if(yt){sceneVideoIds.yt=yt[1];vidSrc="yt";$("scYTFrame").src=srcUrl("yt");toast("YouTube video loaded.")}else toast("Paste a valid Dailymotion or YouTube link")};
+  $("scLoadYT").onclick=()=>{const v=($("scCustomYT").value||"").trim(),dm=v.match(/(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)([a-zA-Z0-9]+)/),yt=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);if(dm){sceneVideoIds.dm=dm[1];$("scOpenDm").href="https://www.dailymotion.com/video/"+dm[1];if(dmPlayerId){vidSrc="dm";$("scYTFrame").src=srcUrl("dm");toast("Dailymotion video loaded.")}else{toast("Save your Dailymotion Player ID to embed this video.")}}else if(yt){sceneVideoIds.yt=yt[1];vidSrc="yt";$("scYTFrame").src=srcUrl("yt");toast("YouTube video loaded.")}else toast("Paste a valid Dailymotion or YouTube link")};
   const copyFn=async()=>{try{await navigator.clipboard.writeText(fullTranscript);toast("✓ Transcript copied!")}catch(e){$("scTrArea").select();document.execCommand("copy");toast("✓ Transcript copied!")}};
   $("scCopyTr").onclick=copyFn;$("scCopyTr2").onclick=copyFn;
   $("scAnalyzeAll").onclick=()=>{if($("csIn")){$("csIn").value=lines.map(l=>l[1]).join(" ");go("linking");$("csRun")&&$("csRun").click()}};
