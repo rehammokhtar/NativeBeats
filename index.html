@@ -79,6 +79,8 @@ button.b.sm{font-size:14px;padding:7px 11px;min-height:40px}
 button.b:disabled{opacity:.4;cursor:default}
 button.b.rec{background:var(--bad);color:#fff}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.k-subhub-tabs{position:relative;display:flex;flex-wrap:wrap;align-items:center;margin:0 0 12px;gap:8px}
+.k-subhub-panel{display:block;position:relative;clear:both;width:100%;min-width:0;min-height:1px;margin:0;padding:0;scroll-margin-top:16px}
 .chips button{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:40px}
 .chips button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
@@ -2688,8 +2690,9 @@ function getKidsNav(lv){
 function makeSubHub(box,lv,tabs,fnMap){
   let t=0;
   const draw=()=>{
-    box.innerHTML=`<div class="chips" id="khTabs" style="margin-top:0">${tabs.map((x,i)=>`<button type="button" class="${i===t?"on":""}" data-kht="${i}">${x[1]}</button>`).join("")}</div><div id="khBody"></div>`;
-    fnMap[tabs[t][0]]($("khBody"),lv,tabs[t][0]);
+    box.innerHTML=`<div class="chips k-subhub-tabs" id="khTabs" role="tablist" aria-label="Choose a learning activity">${tabs.map((x,i)=>`<button type="button" role="tab" id="khTab-${i}" aria-controls="khBody" aria-selected="${i===t}" tabindex="${i===t?0:-1}" class="${i===t?"on":""}" data-kht="${i}">${x[1]}</button>`).join("")}</div><div id="khBody" class="k-subhub-panel" role="tabpanel" aria-labelledby="khTab-${t}"></div>`;
+    const body=$("khBody");
+    fnMap[tabs[t][0]](body,lv,tabs[t][0]);
     $("khTabs").onclick=e=>{const b=e.target.closest("[data-kht]");if(b){t=+b.dataset.kht;hush();draw()}};
   };
   draw();
