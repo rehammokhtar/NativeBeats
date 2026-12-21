@@ -259,6 +259,11 @@ body.show-ar .ar-peek{display:none}
 .sidebar .subnav button:hover{background:rgba(255,255,255,.18)}
 .sidebar .subnav button.on{background:var(--sun);color:#10142e;border-color:var(--sun);font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .sidebar .adult-subnav{gap:9px}
+.nav-picker-label{display:block;color:rgba(255,255,255,.82);font-size:12px;font-weight:700;letter-spacing:.02em;margin:2px 2px -5px}
+.nav-picker{width:100%;min-height:48px;padding:10px 38px 10px 12px;border:1.5px solid rgba(255,255,255,.35);border-radius:13px;background:#fff;color:#10142e;font:600 14px "Readex Pro",Tahoma,sans-serif;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.1)}
+.nav-picker:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.nav-picker optgroup{font-weight:700;color:#313b83}
+.nav-picker option{font-weight:500;color:#10142e}
 .sidebar .nav-group{width:100%}
 .sidebar .nav-grp{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:0;background:rgba(255,255,255,.07);color:rgba(255,255,255,.88);font:inherit;font-size:13px;font-weight:800;letter-spacing:0;text-transform:none;cursor:pointer;min-height:42px}
 .sidebar .nav-grp.active{border-color:rgba(255,210,63,.55);color:#fff}
@@ -1119,63 +1124,59 @@ const ADULT_NAV_GROUPS=[
 let navExpandedGroup="";
 function renderAdultSubnav(current){
   const map=Object.fromEntries(NAV);
-  const active=ADULT_NAV_GROUPS.find(g=>g.items.includes(current));
-  const expanded=navExpandedGroup||active?.id||"home";
-  return `<div class="subnav adult-subnav">${ADULT_NAV_GROUPS.map(g=>{
-    const isOpen=g.id===expanded,hasActive=g.items.includes(current);
-    return `<div class="nav-group">
-      <button type="button" class="nav-grp ${hasActive?"active":""}" data-group="${g.id}" aria-expanded="${isOpen}">
-        <span class="nav-grp-title">${g.icon} ${g.label}</span><span class="nav-chevron" aria-hidden="true">${isOpen?"−":"＋"}</span>
-      </button>
-      ${isOpen?`<div class="nav-group-items">${g.items.filter(id=>map[id]).map(id=>`<button type="button" data-k="${id}" class="${id===current?"on":""}">${map[id]}</button>`).join("")}</div>`:""}
-    </div>`;
-  }).join("")}</div>`;
+  return `<label class="nav-picker-label" for="adultNavPicker">Go to</label>
+    <select id="adultNavPicker" class="nav-picker" data-nav-select aria-label="Choose an Adults section">
+      ${ADULT_NAV_GROUPS.map(g=>`<optgroup label="${g.icon} ${g.label}">${g.items.filter(id=>map[id]).map(id=>`<option value="${id}" ${id===current?"selected":""}>${map[id]}</option>`).join("")}</optgroup>`).join("")}
+    </select>`;
+}
+function renderKidsSubnav(level,current){
+  const nav=getKidsNav(level),groups=level===1
+    ?[{label:"Start here",ids:["home","hubplay"]},{label:"Learn & explore",ids:["phrases","stories","chants","playlist"]},{label:"For parents",ids:["report"]}]
+    :level===2
+      ?[{label:"Start here",ids:["home","hubphonics","hubblend"]},{label:"Learn & explore",ids:["tricky","phrases","stories","chants"]},{label:"For parents",ids:["report"]}]
+      :[{label:"Start here",ids:["home","hubphonics","morph","hubfluency"]},{label:"Learn & explore",ids:["stories","chants"]},{label:"For parents",ids:["report"]}];
+  const byId=Object.fromEntries(nav);
+  return `<label class="nav-picker-label" for="kidsNavPicker">Go to</label>
+    <select id="kidsNavPicker" class="nav-picker" data-nav-select aria-label="Choose a Kids learning section">
+      ${groups.map(g=>`<optgroup label="${g.label}">${g.ids.filter(id=>byId[id]).map(id=>`<option value="${id}" ${id===current?"selected":""}>${byId[id]}</option>`).join("")}</optgroup>`).join("")}
+    </select>`;
 }
 let cur="today";
 let MODE="adults";try{MODE=localStorage.getItem("soundnative_mode")||"adults"}catch(e){}
 function go(k){cur=k;const activeNavGroup=ADULT_NAV_GROUPS.find(g=>g.items.includes(k));if(activeNavGroup)navExpandedGroup=activeNavGroup.id;hush();document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));
   if(k==="kids")MODE="kids";else if(k!=="settings")MODE="adults";try{localStorage.setItem("soundnative_mode",MODE)}catch(e){}
   document.body.classList.toggle("kids-mode",MODE==="kids");
-  if($("kidsBnav")&&MODE==="kids"){
-    const curLv=(typeof kid==="function"&&kid())?+kid().lv:2;
-    const bItems=[["home","🏠","Home"],[curLv===1?"hubplay":"hubphonics",curLv===1?"🐾":"🔤",curLv===1?"Play":"Phonics"],["stories","📚","Stories"],["chants","🎵","Songs"]];
-    $("kidsBnav").innerHTML=bItems.map(([id,ic,lb])=>`<button type="button" data-kb="${id}" class="${(window._kTab||"home")===id?"on":""}"><span>${ic}</span>${lb}</button>`).join("");
-  }
+  if($("kidsBnav")){$("kidsBnav").innerHTML="";$("kidsBnav").hidden=true;}
   const curKidLv=(typeof kid==="function"&&kid())?+kid().lv:2;
-  const kidsNav=getKidsNav(curKidLv);
   const subHTML=cur==="settings"?"":MODE==="kids"
-    ?`<div class="subnav">${kidsNav.map(([id,lbl])=>`<button data-knav="${id}" class="${(window._kTab||"home")===id?"on":""}">${lbl}</button>`).join("")}</div>`
+    ?renderKidsSubnav(curKidLv,window._kTab||"home")
     :renderAdultSubnav(cur);
   $("nav").innerHTML=`<div class="modebar"><button data-mode="adults" class="${MODE==="adults"&&cur!=="settings"?"on":""}">👩 Adults</button><button data-mode="kids" class="${MODE==="kids"&&cur!=="settings"?"on":""}">🧒 Kids</button><button data-k="settings" class="${cur==="settings"?"on":""}">⚙️</button></div>`+subHTML;
   if(k==="today")renderToday();if(k==="engsounds")renderEngSounds();if(KIND[k]&&$(k+"-lesson").hidden)renderList(k);if(k==="review")renderReview();if(k==="kids")renderKids();if(k==="work")renderWork();setTimeout(attachArPeeks,60)}
 $("nav").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.group){navExpandedGroup=b.dataset.group;$("nav").querySelector(".subnav")?.replaceWith(document.createRange().createContextualFragment(renderAdultSubnav(cur)));return;}
   document.body.classList.remove("sb-open");
-  if(b.dataset.knav){
-    const tab=b.dataset.knav;window._kTab=tab;
-    if(cur!=="kids")go("kids");
-    else $("nav").querySelectorAll("[data-knav]").forEach(x=>x.classList.toggle("on",x.dataset.knav===tab));
-    if(!KS.list.length){kForm();return}
-    if(tab==="home")kHome();else kOpen(tab);
-    window.scrollTo({top:0,behavior:"instant"});
-    return;
-  }
   if(b.dataset.mode){window._kTab="home";go(b.dataset.mode==="kids"?"kids":"today");window.scrollTo({top:0,behavior:"instant"});return}
   const k=b.dataset.k;if(KIND[k]){$(k+"-lesson").hidden=true;}go(k);window.scrollTo({top:0,behavior:"instant"});
+});
+$("nav").addEventListener("change",e=>{
+  const picker=e.target.closest("[data-nav-select]");if(!picker)return;
+  const k=picker.value;if(!k)return;
+  if(MODE==="kids"){
+    window._kTab=k;
+    if(!KS.list.length){kForm();return}
+    if(k==="home")kHome();else kOpen(k);
+  }else{
+    if(KIND[k])$(k+"-lesson").hidden=true;
+    go(k);
+  }
+  document.body.classList.remove("sb-open");
+  window.scrollTo({top:0,behavior:"instant"});
 });
 if($("sbToggle"))$("sbToggle").onclick=()=>document.body.classList.toggle("sb-open");
 if($("sbClose"))$("sbClose").onclick=()=>document.body.classList.remove("sb-open");
 if($("sbBackdrop"))$("sbBackdrop").onclick=()=>document.body.classList.remove("sb-open");
-if($("kidsBnav"))$("kidsBnav").onclick=e=>{
-  const b=e.target.closest("[data-kb]");if(!b)return;
-  const id=b.dataset.kb;window._kTab=id;
-  $("kidsBnav").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
-  if(cur!=="kids")go("kids");
-  if(!KS.list.length){kForm();return}
-  if(id==="home")kHome();else kOpen(id);
-  window.scrollTo({top:0,behavior:"instant"});
-};
+
 document.addEventListener("click",e=>{
   const pk=e.target.closest(".ar-peek");
   if(pk){e.stopPropagation();const host=pk.closest(".card,.ex,.lcard");if(host)host.classList.toggle("ar-open")}
@@ -1628,7 +1629,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-snd]");if(
 const kSnd=l=>playSnd(l[0]).then(()=>sleep(260)).then(()=>say(l[2],.8));
 function popEl(b){b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),400)}
 
-function renderKids(){if(!KS.list.length)return kForm();if(!kid())KS.cur=0;const k=kid();if(k&&![1,2,3].includes(+k.lv)){k.lv=2;ksave()}kHead();kHome();if(cur==="kids"){$("nav").innerHTML=`<div class="modebar"><button data-mode="adults">👩 Adults</button><button data-mode="kids" class="on">🧒 Kids</button><button data-k="settings">⚙️</button></div><div class="subnav">${getKidsNav(+k.lv).map(([id,lbl])=>`<button data-knav="${id}" class="${(window._kTab||"home")===id?"on":""}">${lbl}</button>`).join("")}</div>`}}
+function renderKids(){if(!KS.list.length)return kForm();if(!kid())KS.cur=0;const k=kid();if(k&&![1,2,3].includes(+k.lv)){k.lv=2;ksave()}kHead();kHome();}
 function kHead(){const k=kid();if(!k||!$("kTop"))return;
   $("kTop").innerHTML=`<div class="card" style="margin-top:0;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1651,8 +1652,7 @@ function kForm(){let av="🦁",lv=2;$("kTop").innerHTML="";
   if($("kCancel"))$("kCancel").onclick=renderKids}
 function kHome(){
   window._kTab="home";
-  $("nav").querySelectorAll("[data-knav]").forEach(x=>x.classList.toggle("on",x.dataset.knav==="home"));
-  if($("kidsBnav"))$("kidsBnav").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.kb==="home"));
+  const picker=$("kidsNavPicker");if(picker)picker.value="home";
   const k=kid(),lv=+k.lv||2,stars=k.stars||0,rem=5-(stars%5),pct=((stars%5)/5)*100;
   const info=lv===1
     ?{t:"🍼 Toddler Play (1–3 yrs)",ar:"كلمات بالصور، أصوات الحيوانات، قصص وأغاني بسيطة."}
@@ -1672,7 +1672,7 @@ function kHome(){
   </div>`;
 }
 function kDone(id){const k=kid();k.done=k.done||{};k.done[k.lv+id]=(k.done[k.lv+id]||0)+1;ksave()}
-function kOpen(id){hush();window._kTab=id;$("nav").querySelectorAll("[data-knav]").forEach(x=>x.classList.toggle("on",x.dataset.knav===id));const lv=kid().lv;
+function kOpen(id){hush();window._kTab=id;const picker=$("kidsNavPicker");if(picker)picker.value=id;const lv=kid().lv;
   $("kBody").innerHTML=`<button class="back" id="kBack">← All games</button><div id="kStage"></div>`;
   $("kBack").onclick=()=>{hush();kHome()};
   ({words:kWords,find:kFind,sounds:kSounds,pairs:kPairs,say:kSayIt,read:kSayIt,blend:kBlend,tricky:kTricky,sentences:kSent,chants:kSongs,playlist:kPlaylist,journey:kJourney,build:kBuild,phrases:kPhrases,stories:kStories,report:kReport,animalsnd:kAnimalSnd,colorpop:kColorPop,rhyme:kRhyme,missing:kMissing,dialog:kDialog,kidlink:kKidLink,wordfam:kWordFamilies,segment:kSegment,morph:kMorph,magice:kMagicE,decodable:kDecodableBooks,hubplay:kHubPlay,hubphonics:kHubPhonics,hubblend:kHubBlend,hubfluency:kHubFluency})[id]($("kStage"),lv,id);
