@@ -49,7 +49,7 @@ jobs:
           if (syntax.status !== 0) throw new Error(syntax.stderr || 'Inline app syntax failed');
           const checks = [
             ['AI Coach destination', html.includes('id="p-coach"')],
-            ['inline lesson pronunciation check', html.includes('data-check-pron=') && html.includes('data-pron-feedback=') && html.includes('function cleanWords')],
+            ['inline lesson pronunciation check', html.includes('data-check-pron=') && html.includes('data-pron-feedback=') && html.includes('const cleanWords =')],
             ['Reading passage AI action', html.includes('id="rdAiCoachBtn"')],
             ['word-family lesson AI action', html.includes('id="wfAiCoachBtn"')],
             ['everyday-English lesson AI action', html.includes('id="workAiCoachBtn"')],
