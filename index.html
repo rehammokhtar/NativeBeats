@@ -1579,8 +1579,34 @@ function openScene(i){
   </div>`;
   $("scAiCoach").onclick=()=>window.dispatchEvent(new CustomEvent("nativebeats:ai-practice",{detail:{source:"Scene-based speaking lesson",title:x[0]+" · "+x[1],focus:x[2],explanation:x[4],why:"The scene gives a real conversational context for practising meaning, natural rhythm and connected speech.",tip:"Choose one short line, listen, say it aloud privately, then type how you would respond in the same situation.",examples:lines.slice(0,8).map(([sp,en])=>sp+": "+en),contrasts:lines.slice(0,6).map(([sp,en,snd])=>en+" · natural rhythm: "+snd),accent:"Use the selected English accent reference."}}));
   $("scBack").onclick=()=>{if(stopSc)stopSc();hush();renderSceneList()};
-  $("scSrcToggle").onclick=e=>{const b=e.target.closest("[data-scsrc]");if(!b)return;vidSrc=b.dataset.scsrc;$("scSrcToggle").querySelectorAll("[data-scsrc]").forEach(x=>x.classList.toggle("on",x===b));$("scYTFrame").src=srcUrl(vidSrc)};
-  $("scLoadYT").onclick=()=>{const v=($("scCustomYT").value||"").trim(),dm=v.match(/(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)([a-zA-Z0-9]+)/),yt=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);if(dm){$("scYTFrame").src="https://www.dailymotion.com/embed/video/"+dm[1];toast("✓ Dailymotion video loaded in app!")}else if(yt){$("scYTFrame").src="https://www.youtube.com/embed/"+yt[1]+"?rel=0";toast("✓ YouTube video loaded in app!")}else toast("Paste a valid Dailymotion or YouTube link")};
+  $("scSaveDmPlayer").onclick=()=>{
+    const id=$("scDmPlayerId").value.trim();
+    if(!/^[a-zA-Z0-9_-]{3,80}$/.test(id)){toast("Enter a valid Dailymotion Player ID from Dailymotion Studio.");return}
+    dmPlayerId=id;try{localStorage.setItem("nativebeats_dailymotion_player_id",id)}catch(e){}
+    vidSrc="dm";$("scSrcToggle").querySelectorAll("[data-scsrc]").forEach(x=>x.classList.toggle("on",x.dataset.scsrc==="dm"));
+    $("scYTFrame").src=srcUrl("dm");toast("Dailymotion Player ID saved.");
+  };
+  $("scSrcToggle").onclick=e=>{
+    const b=e.target.closest("[data-scsrc]");if(!b)return;
+    if(b.dataset.scsrc==="dm"&&!dmPlayerId){toast("Save your Dailymotion Player ID first.");return}
+    vidSrc=b.dataset.scsrc;
+    $("scSrcToggle").querySelectorAll("[data-scsrc]").forEach(x=>x.classList.toggle("on",x===b));
+    $("scYTFrame").src=srcUrl(vidSrc);
+  };
+  $("scLinesBox").onchange=e=>{
+    const input=e.target.closest("[data-sctime]");if(!input)return;
+    sceneTimes[input.dataset.sctime]=input.value===""?"":Math.max(0,Number(input.value)||0);
+    try{localStorage.setItem(sceneTimesKey,JSON.stringify(sceneTimes))}catch(x){}
+  };
+  $("scLinesBox").onclick=e=>{
+    const b=e.target.closest("[data-scjump]");if(!b)return;
+    const li=+b.dataset.scjump,input=host.querySelector('[data-sctime="'+li+'"]'),start=Number(input.value);
+    if(input.value===""||!Number.isFinite(start)){toast("Add this line start time in seconds first.");return}
+    if(vidSrc==="dm"&&!dmPlayerId){toast("Save your Dailymotion Player ID first.");return}
+    $("scYTFrame").src=srcUrl(vidSrc,start);
+    host.querySelectorAll("[data-scli]").forEach(row=>row.classList.toggle("cs-now",+row.dataset.scli===li));
+  };
+  $("scLoadYT").onclick=()=>{const v=($("scCustomYT").value||"").trim(),dm=v.match(/(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)([a-zA-Z0-9]+)/),yt=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);if(dm){sceneVideoIds.dm=dm[1];if(dmPlayerId){vidSrc="dm";$("scYTFrame").src=srcUrl("dm");toast("Dailymotion video loaded.")}else{toast("Save your Dailymotion Player ID to embed this video.")}}else if(yt){sceneVideoIds.yt=yt[1];vidSrc="yt";$("scYTFrame").src=srcUrl("yt");toast("YouTube video loaded.")}else toast("Paste a valid Dailymotion or YouTube link")};
   const copyFn=async()=>{try{await navigator.clipboard.writeText(fullTranscript);toast("✓ Transcript copied!")}catch(e){$("scTrArea").select();document.execCommand("copy");toast("✓ Transcript copied!")}};
   $("scCopyTr").onclick=copyFn;$("scCopyTr2").onclick=copyFn;
   $("scAnalyzeAll").onclick=()=>{if($("csIn")){$("csIn").value=lines.map(l=>l[1]).join(" ");go("linking");$("csRun")&&$("csRun").click()}};
