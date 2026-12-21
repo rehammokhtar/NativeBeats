@@ -1280,8 +1280,8 @@ function openLesson(k,i){curLesson=k+i;try{localStorage.setItem("soundnative_las
   ${l.pairs?`<h3>Hear the difference</h3><p class="hint">Tap each word. Then try saying both.</p><p class="ar">دوسي على كل كلمة، وبعدين جربي تقولي الاتنين.</p><div class="pairs">${l.pairs.map(p=>`<div class="pair"><button data-say="${esc(p[0])}" data-rate="0.8">${esc(p[0])}</button><button data-say="${esc(p[1])}" data-rate="0.8">${esc(p[1])}</button></div>`).join("")}</div>`:""}
   <h3>Listen and practise</h3>
   <p class="hint">🐢 slow → ▶ native → repeat aloud → notice stress and linking.</p>
-  ${l.ex.map((x,j)=>`<div class="ex"><div class="ex-t">${sylHTML(x[0])}</div>${x[1]?`<div class="sl">sounds like: <b>${esc(x[1])}</b></div>`:""}${x[2]?`<p class="ar">${esc(x[2])}</p>`:""}${pw(x[0])}<button type="button" class="b alt sm" data-check-pron="${j}">🎙️ Practise and correct</button><div class="note" data-pron-feedback="${j}" aria-live="polite" hidden style="white-space:pre-line"></div><button type="button" class="b sun sm" data-ai-correction="${j}" hidden>✨ Deep AI lesson and correction</button><div class="card" data-ai-feedback="${j}" aria-live="polite" hidden></div></div>`).join("")}
-  <p class="note">Free speech check uses your browser transcript. Deeper AI coaching uses your configured AI connection.</p>
+  ${l.ex.map((x,j)=>`<div class="ex"><div class="ex-t">${sylHTML(x[0])}</div>${x[1]?`<div class="sl">sounds like: <b>${esc(x[1])}</b></div>`:""}${x[2]?`<p class="ar">${esc(x[2])}</p>`:""}${pw(x[0])}<button type="button" class="b alt sm" data-check-pron="${j}">🎙️ Practise and correct</button><div class="note" data-pron-feedback="${j}" aria-live="polite" hidden style="white-space:pre-line"></div><button type="button" class="b sun sm" data-ai-correction="${j}" hidden>✨ Detailed lesson and correction</button><div class="card" data-ai-feedback="${j}" aria-live="polite" hidden></div></div>`).join("")}
+  <p class="note">Free speech checks and lesson guidance are free. AI-generated explanations use your configured AI connection.</p>
   ${l.quiz!=="none"?`<h3>Quick test</h3><div class="quiz" id="quiz-${k}"></div>`:""}
   <div class="row" style="margin-top:20px"><button class="b sun" data-done="${k}:${i}">${S.done[k+i]?"✓ Done":"✓ Mark lesson done (+20 XP)"}</button>${i+1<KIND[k].length?`<button class="b alt" data-open="${k}:${i+1}">Next lesson →</button>`:""}</div>`;
   const q=$("quiz-"+k);
@@ -1321,8 +1321,21 @@ function openLesson(k,i){curLesson=k+i;try{localStorage.setItem("soundnative_las
       const result=spokenResults[j],api=window.NativeBeatsAI;
       aiBox.hidden=false;aiBox.replaceChildren();
       if(!result){aiBox.textContent=T("Practise the sentence first so I can prepare a correction.","اتدرّبي على الجملة الأول عشان أجهز التصحيح.");return}
-      if(!api||!api.isConfigured()){aiBox.textContent=T("Deep AI correction needs an AI provider configured in Settings. The free speech check above still works.","التصحيح العميق بالذكاء الاصطناعي محتاج إعداد مزود AI من Settings. فحص الكلام المجاني لسه شغال.");return}
-      aiButton.disabled=true;aiBox.textContent=T("Preparing a detailed lesson for this sentence...","بجهز شرح مفصل للجملة دي...");
+      const add=(label,value)=>{const p=document.createElement("p");p.innerHTML="<b>"+esc(label)+"</b><br>"+esc(value);aiBox.append(p)};
+      const heading=document.createElement("h4");heading.textContent=T("Detailed pronunciation lesson","شرح نطق مفصل");aiBox.append(heading);
+      if(!api||!api.isConfigured()){
+        add(T("Target sentence","الجملة المطلوبة"),result.target);
+        add(T("Browser transcript","اللي المتصفح سمعه"),result.heard);
+        add(T("Lesson rule","قاعدة الدرس"),lessonText(l.how));
+        add(T("Why it changes in natural speech","ليه النطق بيتغير في الكلام الطبيعي"),lessonText(l.why));
+        if(l.ex[j][1])add(T("How this example should sound","النطق المتوقع للمثال"),l.ex[j][1]);
+        if(l.tip)add(T("Coach tip","نصيحة المدرب"),lessonText(l.tip));
+        add(T("Retry drill","تدريب الإعادة"),T("1. Listen once. 2. Say the target slowly, focusing on the words listed above. 3. Repeat it at natural speed and check again.","١. اسمعي مرة. ٢. قولي الجملة ببطء وركزي على الكلمات المذكورة فوق. ٣. كرريها بسرعة طبيعية وافحصيها تاني."));
+        add(T("About this correction","عن التصحيح"),T("This free lesson uses the browser transcript as a clue; it does not analyze the audio itself.","الشرح المجاني بيستخدم تفريغ المتصفح كدليل، لكنه مش بيحلل الصوت نفسه."));
+        return;
+      }
+      aiBox.replaceChildren();aiBox.textContent=T("Preparing a detailed lesson for this sentence...","بجهز شرح مفصل للجملة دي...");
+      aiButton.disabled=true;
       const info={title:l.t,focus:l.ipa||l.t,rule:lessonText(l.how),reason:lessonText(l.why),tip:lessonText(l.tip),target:result.target,heard:result.heard,transcriptDifferences:result.edits,pronunciationHint:l.ex[j][1]||""};
       const prompt=[
         "You are a careful American English pronunciation teacher for an adult Egyptian learner.",
@@ -1337,8 +1350,7 @@ function openLesson(k,i){curLesson=k+i;try{localStorage.setItem("soundnative_las
         const data=await api.run(prompt),keys=["diagnosis_en","diagnosis_ar","mouth_tip_en","practice_steps_en","practice_steps_ar","retry_sentence","retry_tip_en"];
         if(!keys.every(key=>typeof data[key]==="string"&&data[key].trim()))throw new Error("Incomplete AI lesson");
         aiBox.replaceChildren();
-        const add=(label,value)=>{const p=document.createElement("p");p.innerHTML="<b>"+esc(label)+"</b><br>"+esc(value);aiBox.append(p)};
-        const h=document.createElement("h4");h.textContent=T("Detailed pronunciation lesson","شرح نطق مفصل");aiBox.append(h);
+        const h=document.createElement("h4");h.textContent=T("AI pronunciation lesson","شرح نطق بالذكاء الاصطناعي");aiBox.append(h);
         add(T("What may have happened","إيه اللي ممكن يكون حصل"),data.diagnosis_en);add(T("Arabic explanation","الشرح بالعربي"),data.diagnosis_ar);
         add(T("Mouth and sound tip","نصيحة للصوت وحركة الفم"),data.mouth_tip_en);add(T("Practice steps","خطوات التدريب"),data.practice_steps_en);add(T("خطوات التدريب بالعربي","Practice steps in Arabic"),data.practice_steps_ar);
         add(T("Retry sentence","جملة للتجربة"),data.retry_sentence);add(T("How to retry","إزاي تعيديها"),data.retry_tip_en);
