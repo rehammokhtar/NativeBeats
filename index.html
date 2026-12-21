@@ -1141,6 +1141,15 @@ function renderKidsSubnav(level,current){
       ${groups.map(g=>`<optgroup label="${g.label}">${g.ids.filter(id=>byId[id]).map(id=>`<option value="${id}" ${id===current?"selected":""}>${byId[id]}</option>`).join("")}</optgroup>`).join("")}
     </select>`;
 }
+function refreshKidsNav(){
+  if(cur!=="kids"||MODE!=="kids")return;
+  const nav=$("nav"),oldLabel=nav.querySelector(".nav-picker-label"),oldPicker=$("kidsNavPicker");
+  if(!oldLabel||!oldPicker)return;
+  const tmp=document.createElement("div");
+  tmp.innerHTML=renderKidsSubnav(+((kid()||{}).lv)||2,window._kTab||"home");
+  oldLabel.replaceWith(tmp.firstElementChild);
+  oldPicker.replaceWith(tmp.lastElementChild);
+}
 let cur="today";
 let MODE="adults";try{MODE=localStorage.getItem("soundnative_mode")||"adults"}catch(e){}
 function go(k){cur=k;const activeNavGroup=ADULT_NAV_GROUPS.find(g=>g.items.includes(k));if(activeNavGroup)navExpandedGroup=activeNavGroup.id;hush();document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));
@@ -1629,7 +1638,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-snd]");if(
 const kSnd=l=>playSnd(l[0]).then(()=>sleep(260)).then(()=>say(l[2],.8));
 function popEl(b){b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),400)}
 
-function renderKids(){if(!KS.list.length)return kForm();if(!kid())KS.cur=0;const k=kid();if(k&&![1,2,3].includes(+k.lv)){k.lv=2;ksave()}kHead();kHome();}
+function renderKids(){if(!KS.list.length)return kForm();if(!kid())KS.cur=0;const k=kid();if(k&&![1,2,3].includes(+k.lv)){k.lv=2;ksave()}refreshKidsNav();kHead();kHome();}
 function kHead(){const k=kid();if(!k||!$("kTop"))return;
   $("kTop").innerHTML=`<div class="card" style="margin-top:0;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1866,7 +1875,7 @@ function kSent(box,given){const items=Array.isArray(given)?given:shuffle(KSN).sl
 $("p-kids").addEventListener("click",e=>{
   const kb=e.target.closest("[data-kid]");if(kb){hush();if(kb.dataset.kid==="new")return kForm();KS.cur=+kb.dataset.kid;ksave();return renderKids()}
   if(e.target.closest("[data-kdel]")){const k=kid();if(confirm("Remove "+k.n+" and all their stars? / تمسحي "+k.n+" ونجومه؟")){KS.list.splice(KS.cur,1);KS.cur=0;ksave();renderKids()}return}
-  const lb=e.target.closest("#kLv [data-lv]");if(lb){hush();kid().lv=+lb.dataset.lv;ksave();const picker=$("kidsNavPicker");if(picker){const tmp=document.createElement("div");tmp.innerHTML=renderKidsSubnav(kid().lv,window._kTab||"home");const label=$("nav").querySelector(".nav-picker-label");const oldPicker=picker;if(label)label.replaceWith(tmp.firstElementChild);oldPicker.replaceWith(tmp.lastElementChild)}return renderKids()}
+  const lb=e.target.closest("#kLv [data-lv]");if(lb){hush();kid().lv=+lb.dataset.lv;ksave();return renderKids()}
   const g=e.target.closest("[data-kgo]");if(g){const id=g.dataset.kgo,lv=kid().lv;kOpen(id);const box=$("kStage");
     if(id==="journey")kStep(box,lv,kNextStep());if(id==="words")kWords(box,lv,"words",g.dataset.topic);if(id==="stories")kStories(box,lv);return}
   const st=e.target.closest("[data-st]");if(st)kOpen(st.dataset.st)});
