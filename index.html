@@ -1781,7 +1781,7 @@ function kHead(){const k=kid();if(!k||!$("kTop"))return;
       <span style="font-size:30px">${k.av}</span>
       <div><b style="font-size:18px">${esc(k.n)}</b> <span style="margin-left:6px">⭐ ${k.stars||0}</span><div style="font-size:13px">${(k.stickers||[]).join("")||'<span class="hint" style="margin:0">New sticker every 10⭐</span>'}</div></div>
     </div>
-    <div class="chips" id="kLv" style="margin:0"><button data-lv="1" class="${k.lv==1?"on":""}">🍼 1–3</button><button data-lv="2" class="${k.lv==2?"on":""}">🐣 4–6</button><button data-lv="3" class="${k.lv==3?"on":""}">🦊 7–10</button></div>
+    <label class="note" for="kLvSel" style="display:flex;align-items:center;gap:6px">Age <select class="t" id="kLvSel" aria-label="Choose child age range"><option value="1" ${k.lv==1?"selected":""}>1–3 yrs</option><option value="2" ${k.lv==2?"selected":""}>4–6 yrs</option><option value="3" ${k.lv==3?"selected":""}>7–10 yrs</option></select></label>
     <div style="display:flex;gap:6px;align-items:center">${KS.list.map((x,i)=>`<button class="b ${i===KS.cur?"sun":"alt"} sm" data-kid="${i}">${x.av}</button>`).join("")}<button class="b alt sm" data-kid="new">＋</button><button class="b alt sm" data-kdel="1" title="Remove">🗑</button></div>
   </div>`}
 function kForm(){let av="🦁",lv=2;$("kTop").innerHTML="";
@@ -2011,10 +2011,11 @@ function kSent(box,given){const items=Array.isArray(given)?given:shuffle(KSN).sl
 $("p-kids").addEventListener("click",e=>{
   const kb=e.target.closest("[data-kid]");if(kb){hush();if(kb.dataset.kid==="new")return kForm();KS.cur=+kb.dataset.kid;ksave();return renderKids()}
   if(e.target.closest("[data-kdel]")){const k=kid();if(confirm("Remove "+k.n+" and all their stars? / تمسحي "+k.n+" ونجومه؟")){KS.list.splice(KS.cur,1);KS.cur=0;ksave();renderKids()}return}
-  const lb=e.target.closest("#kLv [data-lv]");if(lb){hush();kid().lv=+lb.dataset.lv;ksave();return renderKids()}
   const g=e.target.closest("[data-kgo]");if(g){const id=g.dataset.kgo,lv=kid().lv;kOpen(id);const box=$("kStage");
     if(id==="journey")kStep(box,lv,kNextStep());if(id==="words")kWords(box,lv,"words",g.dataset.topic);if(id==="stories")kStories(box,lv);return}
   const st=e.target.closest("[data-st]");if(st)kOpen(st.dataset.st)});
+
+$("p-kids").addEventListener("change",e=>{if(e.target.id!=="kLvSel")return;hush();kid().lv=+e.target.value;ksave();renderKids()});
 
 /* ================= MORE ADULT CONTENT ================= */
 SOUNDS.push(
