@@ -1526,8 +1526,16 @@ const SCENE_DM=["x8o4rzg","x8nxx38","x8o91p0","x8o2oj2","x8nobci","x38e0kd","x38
 function openScene(i){
   const host=$("scList"),x=SCENES[i],lines=SCENE_SCRIPTS[i]||[];if(!host||!x)return;
   const fullTranscript=lines.map(([sp,en])=>`${sp}: ${en}`).join("\n");
-  let stopSc=null,vidSrc="dm";
-  const srcUrl=mode=>mode==="yt"?`https://www.youtube.com/embed/${SCENE_YT[i]||"NE7ULwzbLEk"}?rel=0`:`https://www.dailymotion.com/embed/video/${SCENE_DM[i]||"x8o91p0"}`;
+  let stopSc=null,dmPlayerId="",vidSrc="yt";
+  try{dmPlayerId=localStorage.getItem("nativebeats_dailymotion_player_id")||""}catch(e){}
+  const sceneVideoIds={dm:SCENE_DM[i]||"x8o91p0",yt:SCENE_YT[i]||"NE7ULwzbLEk"};
+  const sceneTimesKey="nativebeats_scene_times_"+i;
+  let sceneTimes={};try{sceneTimes=JSON.parse(localStorage.getItem(sceneTimesKey)||"{}")||{}}catch(e){}
+  const srcUrl=(mode,start=0)=>mode==="yt"
+    ? `https://www.youtube.com/embed/${sceneVideoIds.yt}?rel=0&start=${Math.max(0,Math.floor(Number(start)||0))}`
+    : dmPlayerId
+      ? `https://geo.dailymotion.com/player/${encodeURIComponent(dmPlayerId)}.html?video=${sceneVideoIds.dm}&startTime=${Math.max(0,Math.floor(Number(start)||0))}`
+      : "about:blank";
   host.innerHTML=`<div style="grid-column:1/-1">
     <button class="back" id="scBack">← All Suits &amp; Office scenes</button>
     <div class="card" style="margin-top:6px">
