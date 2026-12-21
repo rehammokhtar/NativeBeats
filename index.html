@@ -1163,15 +1163,10 @@ function renderAdultSubnav(current){
     </select>`;
 }
 function renderKidsSubnav(level,current){
-  const nav=getKidsNav(level),groups=level===1
-    ?[{label:"Start here",ids:["home","hubplay"]},{label:"Learn & explore",ids:["phrases","stories","chants","playlist"]},{label:"For parents",ids:["report"]}]
-    :level===2
-      ?[{label:"Start here",ids:["home","hubphonics","hubblend"]},{label:"Learn & explore",ids:["tricky","phrases","stories","chants"]},{label:"For parents",ids:["report"]}]
-      :[{label:"Start here",ids:["home","hubphonics","morph","hubfluency"]},{label:"Learn & explore",ids:["stories","chants"]},{label:"For parents",ids:["report"]}];
-  const byId=Object.fromEntries(nav);
+  const nav=getKidsNav(level);
   return `<label class="nav-picker-label" for="kidsNavPicker">Go to</label>
     <select id="kidsNavPicker" class="nav-picker" data-nav-select aria-label="Choose a Kids learning section">
-      ${groups.map(g=>`<optgroup label="${g.label}">${g.ids.filter(id=>byId[id]).map(id=>`<option value="${id}" ${id===current?"selected":""}>${byId[id]}</option>`).join("")}</optgroup>`).join("")}
+      ${nav.map(([id,label])=>`<option value="${id}" ${id===current?"selected":""}>${label}</option>`).join("")}
     </select>`;
 }
 function refreshKidsNav(){
@@ -1200,7 +1195,6 @@ function go(k){
   hush();
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));
   if(k==="kids")MODE="kids";else if(k!=="settings")MODE="adults";
-  if(MODE==="kids"&&(!Array.isArray(KS.list)||!KS.list.length))MODE="adults";
   try{localStorage.setItem("soundnative_mode",MODE)}catch(e){}
   document.body.classList.toggle("kids-mode",MODE==="kids");
   if($("kidsBnav")){$("kidsBnav").innerHTML="";$("kidsBnav").hidden=true;}
@@ -2823,25 +2817,29 @@ function ytCard(ytId,title,ar){
     </details>`;
 }
 function getKidsNav(lv){
-  if(lv===1)return [["home","🏠 Home"],["hubplay","🐾 Words & Play"],["phrases","💬 First Talk"],["stories","📚 Stories"],["chants","🎵 Songs"],["playlist","🎧 Hands-Free"],["report","📊 Parents"]];
-  if(lv===2)return [["home","🏠 Home"],["hubphonics","🔤 Phonics & Path"],["hubblend","🔗 Blend & Segment"],["tricky","❤️ Sight Words"],["phrases","💬 Everyday Talk"],["stories","📚 Stories"],["chants","🎵 Songs"],["report","📊 Parents"]];
-  return [["home","🏠 Home"],["hubphonics","✨ Vowels & Spell"],["morph","🔬 Morphology & Patterns"],["hubfluency","🗣️ Fluency & Linking"],["stories","📚 Stories"],["chants","🎵 Songs"],["report","📊 Parents"]];
+  if(lv===1)return [["home","🏠 Home"],["hubplay","🐾 Play & Learn"],["stories","📚 Stories"],["chants","🎵 Songs"],["report","📊 Parents"]];
+  if(lv===2)return [["home","🏠 Home"],["hubphonics","🔤 Learn sounds"],["hubblend","🧩 Practice"],["stories","📚 Stories"],["chants","🎵 Songs"],["report","📊 Parents"]];
+  return [["home","🏠 Home"],["hubphonics","✨ Patterns"],["hubfluency","🗣️ Fluency"],["stories","📚 Stories"],["chants","🎵 Songs"],["report","📊 Parents"]];
 }
 function makeSubHub(box,lv,tabs,fnMap){
-  let t=0;
   const draw=()=>{
-    box.innerHTML=`<div class="chips k-subhub-tabs" id="khTabs" role="tablist" aria-label="Choose a learning activity">${tabs.map((x,i)=>`<button type="button" role="tab" id="khTab-${i}" aria-controls="khBody" aria-selected="${i===t}" tabindex="${i===t?0:-1}" class="${i===t?"on":""}" data-kht="${i}">${x[1]}</button>`).join("")}</div><div id="khBody" class="k-subhub-panel" role="tabpanel" aria-labelledby="khTab-${t}"></div>`;
-    const body=$("khBody");
-    fnMap[tabs[t][0]](body,lv,tabs[t][0]);
-    $("khTabs").onclick=e=>{const b=e.target.closest("[data-kht]");if(b){t=+b.dataset.kht;hush();draw()}};
+    box.innerHTML=`<h2>Choose an activity</h2><div class="kgrid" aria-label="Learning activities">${tabs.map(([id,label])=>`<button type="button" class="ktile" data-hub-activity="${id}"><b>${label}</b><span>Open activity →</span></button>`).join("")}</div>`;
+    box.querySelector(".kgrid").onclick=e=>{
+      const b=e.target.closest("[data-hub-activity]");if(!b)return;
+      const id=b.dataset.hubActivity,fn=fnMap[id];if(typeof fn!=="function")return;
+      hush();
+      box.innerHTML='<button type="button" class="back" data-hub-back>← Activities</button><div id="khBody"></div>';
+      fn($("khBody"),lv,id);
+      box.querySelector("[data-hub-back]").onclick=()=>{hush();draw()};
+    };
   };
   draw();
 }
-const kHubPlay=(box,lv)=>makeSubHub(box,lv,[["words","🐾 Picture Words"],["animalsnd","🐮 Animal Sounds"],["colorpop","🎨 Colors & Numbers"],["rhyme","🧩 Rhyme Time"],["find","👀 Find It!"]],{words:kWords,animalsnd:kAnimalSnd,colorpop:kColorPop,rhyme:kRhyme,find:kFind});
+const kHubPlay=(box,lv)=>makeSubHub(box,lv,[["words","🐾 Picture Words"],["animalsnd","🐮 Animal Sounds"],["colorpop","🎨 Colors & Numbers"],["rhyme","🧩 Rhyme Time"],["find","👀 Find It!"],["phrases","💬 First Talk"],["playlist","🎧 Hands-Free"]],{words:kWords,animalsnd:kAnimalSnd,colorpop:kColorPop,rhyme:kRhyme,find:kFind,phrases:kPhrases,playlist:kPlaylist});
 const kHubPhonics=(box,lv)=>lv===2
-  ?makeSubHub(box,lv,[["sounds","🔤 Letter Sounds"],["journey","🗺️ Phonics Path (1–5)"]],{sounds:kSounds,journey:kJourney})
+  ?makeSubHub(box,lv,[["sounds","🔤 Letter Sounds"],["journey","🗺️ Phonics Path (1–5)"],["morph","🔬 Word Patterns"]],{sounds:kSounds,journey:kJourney,morph:kMorph})
   :makeSubHub(box,lv,[["sounds","✨ Advanced Vowels"],["journey","🗺️ Path (5–7)"],["magice","🪄 Magic E"],["build","✏️ Spell & Build"],["pairs","👂 Tricky Pairs"]],{sounds:kSounds,journey:kJourney,magice:kMagicE,build:kBuild,pairs:kPairs});
-const kHubBlend=(box,lv)=>makeSubHub(box,lv,[["blend","🔗 Blend CVC"],["segment","🔊 Sound Boxes"],["magice","🪄 Magic E"],["decodable","📖 Decodable Readers"],["wordfam","🏘️ Word Families"],["build","✏️ Hear & Spell"],["missing","✏️ Missing Vowel"]],{blend:kBlend,segment:kSegment,magice:kMagicE,decodable:kDecodableBooks,wordfam:kWordFamilies,build:kBuild,missing:kMissing});
+const kHubBlend=(box,lv)=>makeSubHub(box,lv,[["blend","🔗 Blend CVC"],["segment","🔊 Sound Boxes"],["magice","🪄 Magic E"],["decodable","📖 Decodable Readers"],["wordfam","🏘️ Word Families"],["build","✏️ Hear & Spell"],["missing","✏️ Missing Vowel"],["tricky","❤️ Sight Words"],["phrases","💬 Everyday Talk"]],{blend:kBlend,segment:kSegment,magice:kMagicE,decodable:kDecodableBooks,wordfam:kWordFamilies,build:kBuild,missing:kMissing,tricky:kTricky,phrases:kPhrases});
 const kHubFluency=(box,lv)=>makeSubHub(box,lv,[["kidlink","🔗 Kids Linking"],["dialog","🗣️ Mini-Dialogues"],["phrases","💬 Modern Talk"],["sentences","📝 Sentences"]],{kidlink:kKidLink,dialog:kDialog,phrases:kPhrases,sentences:kSent});
 const APP_VER="70";
 function renderTodayExtra(){let seen="";try{seen=localStorage.getItem("soundnative_ver")||""}catch(e){}
