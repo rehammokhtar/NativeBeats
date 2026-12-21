@@ -1866,7 +1866,7 @@ function kSent(box,given){const items=Array.isArray(given)?given:shuffle(KSN).sl
 $("p-kids").addEventListener("click",e=>{
   const kb=e.target.closest("[data-kid]");if(kb){hush();if(kb.dataset.kid==="new")return kForm();KS.cur=+kb.dataset.kid;ksave();return renderKids()}
   if(e.target.closest("[data-kdel]")){const k=kid();if(confirm("Remove "+k.n+" and all their stars? / تمسحي "+k.n+" ونجومه؟")){KS.list.splice(KS.cur,1);KS.cur=0;ksave();renderKids()}return}
-  const lb=e.target.closest("#kLv [data-lv]");if(lb){hush();kid().lv=+lb.dataset.lv;ksave();return renderKids()}
+  const lb=e.target.closest("#kLv [data-lv]");if(lb){hush();kid().lv=+lb.dataset.lv;ksave();const picker=$("kidsNavPicker");if(picker){const tmp=document.createElement("div");tmp.innerHTML=renderKidsSubnav(kid().lv,window._kTab||"home");const label=$("nav").querySelector(".nav-picker-label");const oldPicker=picker;if(label)label.replaceWith(tmp.firstElementChild);oldPicker.replaceWith(tmp.lastElementChild)}return renderKids()}
   const g=e.target.closest("[data-kgo]");if(g){const id=g.dataset.kgo,lv=kid().lv;kOpen(id);const box=$("kStage");
     if(id==="journey")kStep(box,lv,kNextStep());if(id==="words")kWords(box,lv,"words",g.dataset.topic);if(id==="stories")kStories(box,lv);return}
   const st=e.target.closest("[data-st]");if(st)kOpen(st.dataset.st)});
