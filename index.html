@@ -289,8 +289,9 @@ body.show-ar .ar-peek{display:none}
 .app-main main.band{padding-top:18px;padding-bottom:80px}
 .app-main .wrap{max-width:920px}
 @media (max-width:860px){
-  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);transition:transform .22s ease;width:270px;max-width:84vw}
-  body.sb-open .sidebar{transform:translateX(0)}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translate3d(-105%,0,0);transition:transform .22s ease;width:min(320px,88vw);max-width:88vw;box-sizing:border-box;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+  .sidebar .nav{flex:1 0 auto;min-height:0;align-content:flex-start}
+  body.sb-open .sidebar{transform:translate3d(0,0,0)}
   body.sb-open .sb-backdrop{display:block}
   .sb-toggle{display:inline-flex}
   .sb-close{display:inline-block}
@@ -3955,8 +3956,14 @@ function kReport(box){const k=kid(),days=Object.keys(k.days||{}),wk=Object.entri
   kDone("report")}
 
 /* ================= BOOT ================= */
-applyLang();renderHead();loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
-renderAISet();renderRead();showWF();go(MODE==="kids"?"kids":"today");
+/* Render the core navigation before optional panels so a slow/failing
+   secondary feature can never leave the mobile drawer empty. */
+applyLang();renderHead();
+go(MODE==="kids"?"kids":"today");
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+try{renderAISet()}catch(e){console.warn("AI settings panel init skipped",e)}
+try{renderRead()}catch(e){console.warn("Reading panel init skipped",e)}
+try{showWF()}catch(e){console.warn("Word family panel init skipped",e)}
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")}catch(e){}
 }
 </script>
