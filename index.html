@@ -1566,6 +1566,10 @@ function openScene(i){
         <div class="ex-t sc-line-txt" style="margin-top:4px">${(()=>{const an=analyzeConnectedText(en);return an?an.items.map(it=>`${renderWordSpan(it.tok,"k-wd "+(it.isContent?"cs-stress":it.isWeak?"cs-weak":""))}${it.linkType?`<button type="button" class="cs-link" style="border:0;background:none;font:inherit" data-csrule="${esc(it.linkType)}" data-cspair="${esc(it.tok+" "+(an.items[an.items.indexOf(it)+1]?an.items[an.items.indexOf(it)+1].tok:""))}" title="Tap for rule">‿</button>`:" "}`).join(""):esc(en)})()}</div>
         <div class="sl">American speech note: <b>${esc(snd)}</b></div>
         <div class="ar">${esc(ar)}</div>
+        <div class="row" style="margin:6px 0 0">
+          <label class="note">Sync at (sec) <input class="t" type="number" min="0" step="1" data-sctime="${li}" value="${sceneTimes[li]??""}" style="width:88px"></label>
+          <button type="button" class="b alt sm" data-scjump="${li}">↗ Jump video to line</button>
+        </div>
       </div>`).join("")}</div>
       <div class="card" style="margin-top:12px;background:var(--bg)">
         <div class="row" style="justify-content:space-between;margin-top:0"><b>📄 Copyable Transcript</b><button class="b alt sm" id="scCopyTr2">📋 Copy</button></div>
