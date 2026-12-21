@@ -1439,7 +1439,7 @@ $("wfNext").onclick=()=>{W.i++;if(W.i<W.qs.length)showWQ();else{S.wf=(S.wf+1)%WF
 
 /* ================= VOICE ================= */
 $("twisters").innerHTML=TWISTERS.map(t=>`<div class="ex"><div class="ex-t">${esc(t)}</div>${pw(t)}</div>`).join("");
-const BASE=plain(PASSAGES[0].m);$("baseText").textContent=BASE;
+const BASE=plain(PASSAGES[0].m);if($("baseText"))$("baseText").textContent=BASE;
 $("baseNative").onclick=()=>say(BASE);
 /* ================= SCENES ================= */
 const SCENE_SCRIPTS=[
