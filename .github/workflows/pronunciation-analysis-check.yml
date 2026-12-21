@@ -61,9 +61,11 @@ jobs:
             ['no audio recording in coach module', !coach.includes('MediaRecorder') && !coach.includes('getUserMedia')],
             ['Adults navigation uses grouped dropdown', html.includes('function renderAdultSubnav(current)') && html.includes('Choose an Adults section')],
             ['Kids navigation uses age-specific dropdown', html.includes('function renderKidsSubnav(level,current)') && html.includes('Choose a Kids learning section')],
+            ['Kids mode remains available before profile creation', !html.includes('if(MODE==="kids"&&(!Array.isArray(KS.list)||!KS.list.length))MODE="adults"')],
+            ['Dailymotion removed from scene links', !html.toLowerCase().includes('dailymotion')],
             ['duplicate Kids tab navigation removed', !html.includes('data-knav=') && !html.includes('data-kb=')],
-            ['Kids level changes refresh navigation options', html.includes('function refreshKidsNav()') && html.includes('refreshKidsNav();kHead();kHome();')],
-            ['Kids tab content stays directly below its tab row', html.includes('class="k-subhub-panel" role="tabpanel"') && html.includes('aria-controls="khBody"') && html.includes('.k-subhub-panel{display:block')],
+            ['Kids age selector refreshes navigation options', html.includes('function refreshKidsNav()') && html.includes('id="kLvSel"') && html.includes('refreshKidsNav();kHead();kHome();')],
+            ['Kids hubs use activity cards without nested tabs', html.includes('data-hub-activity=') && !html.includes('role="tablist" aria-label="Choose a learning activity"')],
             ['Song sync uses a single animation loop', html.includes('!au.paused&&!au.ended&&!raf') && html.includes('raf=0;syncToAudio()')],
             ['Reading playback cancels stale sequences', html.includes('let rdPlaybackToken=0,rdActiveButton=null') && html.includes('token!==rdPlaybackToken') && html.includes('function cancelReadGroups()')]
           ];
