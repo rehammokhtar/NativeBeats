@@ -63,7 +63,9 @@ jobs:
             ['Kids navigation uses age-specific dropdown', html.includes('function renderKidsSubnav(level,current)') && html.includes('Choose a Kids learning section')],
             ['duplicate Kids tab navigation removed', !html.includes('data-knav=') && !html.includes('data-kb=')],
             ['Kids level changes refresh navigation options', html.includes('function refreshKidsNav()') && html.includes('refreshKidsNav();kHead();kHome();')],
-            ['Kids tab content stays directly below its tab row', html.includes('class="k-subhub-panel" role="tabpanel"') && html.includes('aria-controls="khBody"') && html.includes('.k-subhub-panel{display:block')]
+            ['Kids tab content stays directly below its tab row', html.includes('class="k-subhub-panel" role="tabpanel"') && html.includes('aria-controls="khBody"') && html.includes('.k-subhub-panel{display:block')],
+            ['Song sync uses a single animation loop', html.includes('!au.paused&&!au.ended&&!raf') && html.includes('raf=0;syncToAudio()')],
+            ['Reading playback cancels stale sequences', html.includes('let rdPlaybackToken=0,rdActiveButton=null') && html.includes('token!==rdPlaybackToken') && html.includes('function cancelReadGroups()')]
           ];
           for (const [name, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'}: ${name}`);
           if (checks.some(([, ok]) => !ok)) process.exit(1);
