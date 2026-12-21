@@ -602,9 +602,9 @@ body.show-ar .ar-peek{display:none}
   </div>
   <div class="card">
     <h3>🔊 Voice</h3>
-    <label for="vSel">English voice</label><select class="t" id="vSel"></select>
+    <label for="vSel">American English voice</label><select class="t" id="vSel"></select>
     <div class="row"><button class="b alt" id="vTest">▶ Test voice</button></div>
-    <p class="note">Few voices? On Android: Settings → Text-to-speech → install English (US) and English (UK). Use a device with English text-to-speech voices installed.</p>
+    <p class="note">Install an English (United States) text-to-speech voice on your device for American playback.</p>
     <p class="note ar">لو الأصوات قليلة: على أندرويد افتحي الإعدادات، وبعدين "تحويل النص إلى كلام"، ونزّلي English (US) و English (UK). واستخدمي Chrome عشان المايك.</p>
   </div>
   <div class="card">
@@ -955,9 +955,9 @@ function align(target,said){const tn=target.map(w=>norm(w)[0]||""),sn=norm(said)
 
 /* ================= VOICE OUT ================= */
 let VOICES=[];
-function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){VOICES=[]}
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]US(?:[-_]|$)/i.test(v.lang))}catch(e){VOICES=[]}
   $("vSel").innerHTML=VOICES.length?VOICES.map((v,i)=>`<option value="${i}" ${v.name===S.voice?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""):"<option>Default voice</option>"}
-function pickVoice(){if(!VOICES.length)return null;return VOICES.find(v=>v.name===S.voice)||VOICES.find(v=>/en[-_]US/i.test(v.lang)&&/google|natural|enhanced/i.test(v.name))||VOICES.find(v=>/en[-_]US/i.test(v.lang))||VOICES[0]}
+function pickVoice(){if(!VOICES.length)return null;return VOICES.find(v=>v.name===S.voice)||VOICES.find(v=>/google|natural|enhanced/i.test(v.name))||VOICES[0]}
 function say(text,rate){rate=rate||S.rate;
   return new Promise(res=>{
     try{
@@ -1465,45 +1465,45 @@ const BASE=plain(PASSAGES[0].m);if($("baseText"))$("baseText").textContent=BASE;
 if($("baseNative"))$("baseNative").onclick=()=>say(BASE);
 /* ================= SCENES ================= */
 const SCENE_SCRIPTS=[
-  [["Harvey","What are you doing in my office?","Whaddaya doin-in my office?","إنت بتعمل إيه في مكتبي؟"],
-   ["Mike","I came here for an interview, sir.","I came here fər-ən interview, sir.","جيت هنا عشان الإنترفيو يا فندم."],
-   ["Harvey","You don't even have a law degree.","Ya don't even havə law degree.","إنت حتى معاكش شهادة حقوق."],
-   ["Mike","Give me a chance and I'll prove it to you.","Gimme a chance ən I'll prove it tə ya.","اديني فرصة وهثبتلك."]],
-  [["Harvey","I don't play the odds, I play the man.","I don't play the odds, I play thə man.","أنا مش بلعب على الاحتمالات، أنا بلعب على الشخص."],
-   ["Client","That sounds like a risky move.","That soundz-like a risky move.","ده شكله قرار فيه مخاطرة."],
-   ["Harvey","Put it in writing or we walk away.","Pud-it in writing or we walk‿away.","اكتبها في عقد وإلا هننسحب."],
-   ["Client","Fine. Let's get the paperwork started.","Fine. Lets get thə paperwork stardid.","تمام. خلينا نبدأ في الورق."]],
-  [["Donna","I know everything before you even ask.","I know evrything before ya even ask.","أنا عارفة كل حاجة قبل ما تسأل."],
-   ["Harvey","How did you manage to pull that off?","How didja manage tə pull tha-doff?","إزاي قدرتي تعملي كده؟"],
-   ["Donna","Because I'm Donna. That's what I do.","Becuz I'm Donna. Thats whad-I do.","عشان أنا دونا. ده شغلي."],
-   ["Harvey","Remind me never to get on your bad side.","Remind me never tə ged-on yər bad side.","فكريني ما أزعلِكش أبداً."]],
-  [["Jessica","We need to talk about the merger right now.","We need tə talk about thə merger right now.","لازم نتكلم عن الاندماج دلوقتي حالاً."],
-   ["Harvey","I already have a strategy ready to go.","I already havə strategy ready tə go.","أنا أصلاً مجهز خطة جاهزة للتنفيذ."],
-   ["Jessica","Make sure the numbers add up by five.","Make sure thə numbers add‿up by five.","اتأكد إن الأرقام مظبوطة قبل الساعة ٥."],
-   ["Harvey","Consider it done.","Consider-it done.","اعتبريها خلصت."]],
-  [["Louis","Did you just take credit for my idea?","Didja just take credid-for my idea?","إنت لسه واخد الفضل في فكرتي؟"],
-   ["Harvey","Relax, Louis. We're on the same team.","Relax, Louis. We're on thə same team.","اهدا يا لويس. إحنا في نفس الفريق."],
-   ["Louis","Then start acting like a team player!","Then stard-acting like a team player!","يبقى ابدأ اتصرف كلاعب في الفريق!"],
-   ["Harvey","Let's grab a coffee and sort this out.","Lets grab a coffee ən sort this out.","خلينا نشرب قهوة ونحل الموضوع ده."]],
-  [["Michael","Okay everybody, listen up! Meeting in five minutes!","Okay evrybody, lissen up! Meeding in five minutes!","يا جماعة اسمعوا! اجتماع كمان ٥ دقايق!"],
-   ["Jim","What is this meeting even about?","Whad-is this meeding even about?","الاجتماع ده عن إيه أصلاً؟"],
-   ["Michael","It's about synergy, teamwork, and big ideas.","Its about synergy, teamwork, ən big ideas.","عن التعاون وروح الفريق والأفكار الكبيرة."],
-   ["Pam","Can we just make this quick? I have calls.","Cən we just make this quick? I have calls.","ممكن نخلص بسرعة؟ عندي مكالمات."]],
-  [["Jim","How's your morning going so far?","Howz yər morning goin so far?","صباحك ماشي إزاي لحد دلوقتي؟"],
-   ["Pam","Pretty quiet, just catching up on emails.","Priddy quiet, just catching up on emails.","هادي جداً، بس بخلّص الإيميلات."],
-   ["Jim","Want to grab lunch together at twelve?","Wanna grab lunch təgether at twelve?","تحبي نتغدا سوا الساعة ١٢؟"],
-   ["Pam","Sounds great. See you at noon!","Soundz great. See ya at noon!","فكرة حلوة. أشوفك الضهر!"]],
+  [["Harvey","What are you doing in my office?","Whaddaya doin' in my office?","إنت بتعمل إيه في مكتبي؟"],
+   ["Mike","I came here for an interview, sir.","I came here fər an interview, sir.","جيت هنا عشان الإنترفيو يا فندم."],
+   ["Harvey","You don't even have a law degree.","You don't even have a law degree.","إنت حتى معاكش شهادة حقوق."],
+   ["Mike","Give me a chance and I'll prove it to you.","Gimme a chance, and I'll prove it to ya.","اديني فرصة وهثبتلك."]],
+  [["Harvey","I don't play the odds, I play the man.","I don't play the odds, I play the man.","أنا مش بلعب على الاحتمالات، أنا بلعب على الشخص."],
+   ["Client","That sounds like a risky move.","That sounds like a risky move.","ده شكله قرار فيه مخاطرة."],
+   ["Harvey","Put it in writing or we walk away.","Put it in writing, or we walk away.","اكتبها في عقد وإلا هننسحب."],
+   ["Client","Fine. Let's get the paperwork started.","Fine. Let's get the paperwork started.","تمام. خلينا نبدأ في الورق."]],
+  [["Donna","I know everything before you even ask.","I know everything before you even ask.","أنا عارفة كل حاجة قبل ما تسأل."],
+   ["Harvey","How did you manage to pull that off?","How'd ya manage to pull that off?","إزاي قدرتي تعملي كده؟"],
+   ["Donna","Because I'm Donna. That's what I do.","Because I'm Donna. That's what I do.","عشان أنا دونا. ده شغلي."],
+   ["Harvey","Remind me never to get on your bad side.","Remind me never to get on your bad side.","فكريني ما أزعلِكش أبداً."]],
+  [["Jessica","We need to talk about the merger right now.","We need to talk about the merger right now.","لازم نتكلم عن الاندماج دلوقتي حالاً."],
+   ["Harvey","I already have a strategy ready to go.","I already have a strategy ready to go.","أنا أصلاً مجهز خطة جاهزة للتنفيذ."],
+   ["Jessica","Make sure the numbers add up by five.","Make sure the numbers add up by five.","اتأكد إن الأرقام مظبوطة قبل الساعة ٥."],
+   ["Harvey","Consider it done.","Consider it done.","اعتبريها خلصت."]],
+  [["Louis","Did you just take credit for my idea?","Didja just take credit for my idea?","إنت لسه واخد الفضل في فكرتي؟"],
+   ["Harvey","Relax, Louis. We're on the same team.","Relax, Louis. We're on the same team.","اهدا يا لويس. إحنا في نفس الفريق."],
+   ["Louis","Then start acting like a team player!","Then start acting like a team player!","يبقى ابدأ اتصرف كلاعب في الفريق!"],
+   ["Harvey","Let's grab a coffee and sort this out.","Let's grab a coffee and sort this out.","خلينا نشرب قهوة ونحل الموضوع ده."]],
+  [["Michael","Okay everybody, listen up! Meeting in five minutes!","Okay, everybody, listen up! Meeting in five minutes!","يا جماعة اسمعوا! اجتماع كمان ٥ دقايق!"],
+   ["Jim","What is this meeting even about?","What is this meeting even about?","الاجتماع ده عن إيه أصلاً؟"],
+   ["Michael","It's about synergy, teamwork, and big ideas.","It's about synergy, teamwork, and big ideas.","عن التعاون وروح الفريق والأفكار الكبيرة."],
+   ["Pam","Can we just make this quick? I have calls.","Can we just make this quick? I have calls.","ممكن نخلص بسرعة؟ عندي مكالمات."]],
+  [["Jim","How's your morning going so far?","How's your morning going so far?","صباحك ماشي إزاي لحد دلوقتي؟"],
+   ["Pam","Pretty quiet, just catching up on emails.","Pretty quiet, just catching up on emails.","هادي جداً، بس بخلّص الإيميلات."],
+   ["Jim","Want to grab lunch together at twelve?","Wanna grab lunch together at twelve?","تحبي نتغدا سوا الساعة ١٢؟"],
+   ["Pam","Sounds great. See you at noon!","Sounds great. See ya at noon!","فكرة حلوة. أشوفك الضهر!"]],
   [["Dwight","Good afternoon, this is Dunder Mifflin Paper.","Good afternoon, this is Dunder Mifflin Paper.","مساء الخير، معاك شركة داندر ميفلن للورق."],
-   ["Client","Can you match our current supplier's price?","Cən ya match our current supplier's price?","تقدروا تدونا نفس سعر المورد الحالي؟"],
-   ["Dwight","We beat their price and deliver next day.","We bead-their price ən deliver nex-day.","بنغلب سعرهم وبنوصل تاني يوم."],
-   ["Client","Send me a quote by the end of the day.","Send me a quote by thə end ə thə day.","ابعتلي عرض سعر قبل آخر اليوم."]],
-  [["Jim","Hey Dwight, why is there a stapler in jelly?","Hey Dwight, whyz there a stapler in jelly?","يا دوايت، ليه الدباسة جوه الجيلي؟"],
-   ["Dwight","Michael! Jim put my stuff in Jell-O again!","Michael! Jim pud my stuff in Jell-O again!","مايكل! جيم حط حاجتي في الجيلي تاني!"],
-   ["Jim","I have no idea what you're talking about.","I have no idea whacha talkin about.","ماعرفش إنت بتتكلم عن إيه خالص."],
-   ["Dwight","This is completely unprofessional!","This is compleedly unprofessional!","ده تصرف غير مهني تماماً!"]],
-  [["Michael","People say I am the best boss in the world.","People say I'm thə best boss in thə world.","الناس بتقول إني أحسن مدير في العالم."],
-   ["Michael","Would I rather be feared or loved?","Wood-I rather be feared or loved?","أحب الناس تخاف مني ولا تحبني؟"],
-   ["Michael","Easy. Both. I want people to be afraid of how much they love me.","Easy. Both. I want people tə be afraid ə how much they love me.","سهلة. الاتنين. عايزهم يخافوا من كتر ما بيحبوني."],
+   ["Client","Can you match our current supplier's price?","Can you match our current supplier's price?","تقدروا تدونا نفس سعر المورد الحالي؟"],
+   ["Dwight","We beat their price and deliver next day.","We beat their price and deliver the next day.","بنغلب سعرهم وبنوصل تاني يوم."],
+   ["Client","Send me a quote by the end of the day.","Send me a quote by the end of the day.","ابعتلي عرض سعر قبل آخر اليوم."]],
+  [["Jim","Hey Dwight, why is there a stapler in jelly?","Hey, Dwight, why is there a stapler in Jell-O?","يا دوايت، ليه الدباسة جوه الجيلي؟"],
+   ["Dwight","Michael! Jim put my stuff in Jell-O again!","Michael! Jim put my stuff in Jell-O again!","مايكل! جيم حط حاجتي في الجيلي تاني!"],
+   ["Jim","I have no idea what you're talking about.","I have no idea what you're talking about.","ماعرفش إنت بتتكلم عن إيه خالص."],
+   ["Dwight","This is completely unprofessional!","This is completely unprofessional!","ده تصرف غير مهني تماماً!"]],
+  [["Michael","People say I am the best boss in the world.","People say I'm the best boss in the world.","الناس بتقول إني أحسن مدير في العالم."],
+   ["Michael","Would I rather be feared or loved?","Would I rather be feared or loved?","أحب الناس تخاف مني ولا تحبني؟"],
+   ["Michael","Easy. Both. I want people to be afraid of how much they love me.","Easy. Both. I want people to be afraid of how much they love me.","سهلة. الاتنين. عايزهم يخافوا من كتر ما بيحبوني."],
    ["Jim","That actually makes zero sense, Michael.","That actually makes zero sense, Michael.","الكلام ده ملوش أي معنى يا مايكل."]]
 ];
 let scShow="Suits",scFilter="all";
@@ -1544,7 +1544,7 @@ function openScene(i){
       <div id="scLinesBox" style="margin-top:12px">${lines.map(([sp,en,snd,ar],li)=>`<div class="ex" data-scli="${li}">
         <div class="row" style="justify-content:space-between;margin-top:0"><b>${esc(sp)}</b><div class="row" style="margin:0"><button class="b alt sm" data-scsay="${li}">🔊 Hear</button><button class="b alt sm" data-add="${esc(en)}">⭐ Review</button></div></div>
         <div class="ex-t sc-line-txt" style="margin-top:4px">${(()=>{const an=analyzeConnectedText(en);return an?an.items.map(it=>`${renderWordSpan(it.tok,"k-wd "+(it.isContent?"cs-stress":it.isWeak?"cs-weak":""))}${it.linkType?`<button type="button" class="cs-link" style="border:0;background:none;font:inherit" data-csrule="${esc(it.linkType)}" data-cspair="${esc(it.tok+" "+(an.items[an.items.indexOf(it)+1]?an.items[an.items.indexOf(it)+1].tok:""))}" title="Tap for rule">‿</button>`:" "}`).join(""):esc(en)})()}</div>
-        <div class="sl">sounds like: <b>${esc(snd)}</b></div>
+        <div class="sl">American speech note: <b>${esc(snd)}</b></div>
         <div class="ar">${esc(ar)}</div>
       </div>`).join("")}</div>
       <div class="card" style="margin-top:12px;background:var(--bg)">
