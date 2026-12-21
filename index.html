@@ -1522,39 +1522,25 @@ function renderSceneList(){
   $("scFilt").onclick=e=>{const b=e.target.closest("[data-scf]");if(b){scFilter=b.dataset.scf;renderSceneList()}};
 }
 const SCENE_YT=["NE7ULwzbLEk","NE7ULwzbLEk","IECyhQ6f9cA","qmGQJMxv_UY","Y5wGiJHP9p0","lbQ5iRMFS2g","Db1NdYbQhAA","CqI4UzxUuyo","CCx58ZxEgQ4","gXtfYjOJoAM"];
-const SCENE_DM=["x8o4rzg","x8nxx38","x8o91p0","x8o2oj2","x8nobci","x38e0kd","x38dr3r","x6v3r4y","x396y9v","xcocuk"];
 function openScene(i){
   const host=$("scList"),x=SCENES[i],lines=SCENE_SCRIPTS[i]||[];if(!host||!x)return;
   const fullTranscript=lines.map(([sp,en])=>`${sp}: ${en}`).join("\n");
-  let stopSc=null,dmPlayerId="",vidSrc="yt";
-  try{dmPlayerId=localStorage.getItem("nativebeats_dailymotion_player_id")||""}catch(e){}
-  const sceneVideoIds={dm:SCENE_DM[i]||"x8o91p0",yt:SCENE_YT[i]||"NE7ULwzbLEk"};
+  let stopSc=null;
+  const sceneVideoId=SCENE_YT[i]||"NE7ULwzbLEk";
   const sceneTimesKey="nativebeats_scene_times_"+i;
   let sceneTimes={};try{sceneTimes=JSON.parse(localStorage.getItem(sceneTimesKey)||"{}")||{}}catch(e){}
-  const srcUrl=(mode,start=0)=>mode==="yt"
-    ? `https://www.youtube.com/embed/${sceneVideoIds.yt}?rel=0&start=${Math.max(0,Math.floor(Number(start)||0))}`
-    : dmPlayerId
-      ? `https://geo.dailymotion.com/player/${encodeURIComponent(dmPlayerId)}.html?video=${sceneVideoIds.dm}&startTime=${Math.max(0,Math.floor(Number(start)||0))}`
-      : "about:blank";
+  const srcUrl=(start=0)=>`https://www.youtube.com/embed/${sceneVideoId}?rel=0&start=${Math.max(0,Math.floor(Number(start)||0))}`;
   host.innerHTML=`<div style="grid-column:1/-1">
     <button class="back" id="scBack">← All Suits &amp; Office scenes</button>
     <div class="card" style="margin-top:6px">
       <span class="show">${esc(x[0])}</span>
       <h3 style="margin:6px 0 4px">${esc(x[1])}</h3>
       <p class="hint" style="margin:0">${esc(x[2])}</p><p class="ar">${esc(x[4])}</p>
-      <div class="chips" id="scSrcToggle" style="margin-top:10px;margin-bottom:0">
-        <button type="button" data-scsrc="dm">📺 Dailymotion</button>
-        <button type="button" class="on" data-scsrc="yt">▶️ YouTube</button>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <input class="t" id="scDmPlayerId" value="${esc(dmPlayerId)}" placeholder="Dailymotion Player ID (required to embed)" style="flex:1 1 220px">
-        <button class="b alt sm" id="scSaveDmPlayer">Save Player ID</button>
-      </div>
-      <p class="note" style="margin:4px 0 0">Dailymotion embeds need a Player ID from Dailymotion Studio. Use the direct link below if you do not have one.</p>
+
       <div style="position:relative;width:100%;padding-top:56.25%;border-radius:16px;overflow:hidden;margin-top:8px;background:#000;box-shadow:0 8px 24px rgba(0,0,0,.18)">
-        <iframe referrerpolicy="strict-origin-when-cross-origin" id="scYTFrame" src="${srcUrl(vidSrc)}" title="${esc(x[1])}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        <iframe referrerpolicy="strict-origin-when-cross-origin" id="scYTFrame" src="${srcUrl()}" title="${esc(x[1])}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
       </div>
-      <div class="row" style="margin-top:8px"><input class="t" id="scCustomYT" placeholder="Optional: paste any Dailymotion or YouTube clip URL" style="flex:1 1 220px"><button class="b alt sm" id="scLoadYT">▶ Load Video</button><a class="b alt sm" id="scOpenDm" href="https://www.dailymotion.com/video/${sceneVideoIds.dm}" target="_blank" rel="noopener noreferrer">↗ Open Dailymotion</a></div>
+      <div class="row" style="margin-top:8px"><input class="t" id="scCustomYT" placeholder="Optional: paste a YouTube clip URL" style="flex:1 1 220px"><button class="b alt sm" id="scLoadYT">▶ Load Video</button></div>
       <div class="row">
         <button class="b sun sm" id="scPlayAll">▶ Play Full Scene (Synced)</button>
         <button class="b alt sm" id="scCopyTr">📋 Copy Transcript</button>
@@ -1579,20 +1565,7 @@ function openScene(i){
   </div>`;
   $("scAiCoach").onclick=()=>window.dispatchEvent(new CustomEvent("nativebeats:ai-practice",{detail:{source:"Scene-based speaking lesson",title:x[0]+" · "+x[1],focus:x[2],explanation:x[4],why:"The scene gives a real conversational context for practising meaning, natural rhythm and connected speech.",tip:"Choose one short line, listen, say it aloud privately, then type how you would respond in the same situation.",examples:lines.slice(0,8).map(([sp,en])=>sp+": "+en),contrasts:lines.slice(0,6).map(([sp,en,snd])=>en+" · natural rhythm: "+snd),accent:"Use the selected English accent reference."}}));
   $("scBack").onclick=()=>{if(stopSc)stopSc();hush();renderSceneList()};
-  $("scSaveDmPlayer").onclick=()=>{
-    const id=$("scDmPlayerId").value.trim();
-    if(!/^[a-zA-Z0-9_-]{3,80}$/.test(id)){toast("Enter a valid Dailymotion Player ID from Dailymotion Studio.");return}
-    dmPlayerId=id;try{localStorage.setItem("nativebeats_dailymotion_player_id",id)}catch(e){}
-    vidSrc="dm";$("scSrcToggle").querySelectorAll("[data-scsrc]").forEach(x=>x.classList.toggle("on",x.dataset.scsrc==="dm"));
-    $("scYTFrame").src=srcUrl("dm");toast("Dailymotion Player ID saved.");
-  };
-  $("scSrcToggle").onclick=e=>{
-    const b=e.target.closest("[data-scsrc]");if(!b)return;
-    if(b.dataset.scsrc==="dm"&&!dmPlayerId){toast("Save your Dailymotion Player ID first.");return}
-    vidSrc=b.dataset.scsrc;
-    $("scSrcToggle").querySelectorAll("[data-scsrc]").forEach(x=>x.classList.toggle("on",x===b));
-    $("scYTFrame").src=srcUrl(vidSrc);
-  };
+  $("scLoadYT").onclick=()=>{const v=($("scCustomYT").value||"").trim(),yt=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);if(yt){sceneVideoId=yt[1];$("scYTFrame").src=srcUrl();toast("YouTube video loaded.")}else toast("Paste a valid YouTube link")};
   $("scLinesBox").onchange=e=>{
     const input=e.target.closest("[data-sctime]");if(!input)return;
     sceneTimes[input.dataset.sctime]=input.value===""?"":Math.max(0,Number(input.value)||0);
@@ -1602,8 +1575,7 @@ function openScene(i){
     const b=e.target.closest("[data-scjump]");if(!b)return;
     const li=+b.dataset.scjump,input=host.querySelector('[data-sctime="'+li+'"]'),start=Number(input.value);
     if(input.value===""||!Number.isFinite(start)){toast("Add this line start time in seconds first.");return}
-    if(vidSrc==="dm"&&!dmPlayerId){toast("Save your Dailymotion Player ID first.");return}
-    $("scYTFrame").src=srcUrl(vidSrc,start);
+    $("scYTFrame").src=srcUrl(start);
     host.querySelectorAll("[data-scli]").forEach(row=>row.classList.toggle("cs-now",+row.dataset.scli===li));
   };
   $("scLoadYT").onclick=()=>{const v=($("scCustomYT").value||"").trim(),dm=v.match(/(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)([a-zA-Z0-9]+)/),yt=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);if(dm){sceneVideoIds.dm=dm[1];$("scOpenDm").href="https://www.dailymotion.com/video/"+dm[1];if(dmPlayerId){vidSrc="dm";$("scYTFrame").src=srcUrl("dm");toast("Dailymotion video loaded.")}else{toast("Save your Dailymotion Player ID to embed this video.")}}else if(yt){sceneVideoIds.yt=yt[1];vidSrc="yt";$("scYTFrame").src=srcUrl("yt");toast("YouTube video loaded.")}else toast("Paste a valid Dailymotion or YouTube link")};
