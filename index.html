@@ -2837,8 +2837,8 @@ function makeSubHub(box,lv,tabs,fnMap){
 }
 const kHubPlay=(box,lv)=>makeSubHub(box,lv,[["words","🐾 Picture Words"],["animalsnd","🐮 Animal Sounds"],["colorpop","🎨 Colors & Numbers"],["rhyme","🧩 Rhyme Time"],["find","👀 Find It!"],["phrases","💬 First Talk"],["playlist","🎧 Hands-Free"]],{words:kWords,animalsnd:kAnimalSnd,colorpop:kColorPop,rhyme:kRhyme,find:kFind,phrases:kPhrases,playlist:kPlaylist});
 const kHubPhonics=(box,lv)=>lv===2
-  ?makeSubHub(box,lv,[["sounds","🔤 Letter Sounds"],["journey","🗺️ Phonics Path (1–5)"],["morph","🔬 Word Patterns"]],{sounds:kSounds,journey:kJourney,morph:kMorph})
-  :makeSubHub(box,lv,[["sounds","✨ Advanced Vowels"],["journey","🗺️ Path (5–7)"],["magice","🪄 Magic E"],["build","✏️ Spell & Build"],["pairs","👂 Tricky Pairs"]],{sounds:kSounds,journey:kJourney,magice:kMagicE,build:kBuild,pairs:kPairs});
+  ?makeSubHub(box,lv,[["sounds","🔤 Letter Sounds"],["journey","🗺️ Phonics Path (1–5)"]],{sounds:kSounds,journey:kJourney})
+  :makeSubHub(box,lv,[["sounds","✨ Advanced Vowels"],["journey","🗺️ Path (5–7)"],["magice","🪄 Magic E"],["build","✏️ Spell & Build"],["pairs","👂 Tricky Pairs"],["morph","🔬 Word Patterns"]],{sounds:kSounds,journey:kJourney,magice:kMagicE,build:kBuild,pairs:kPairs,morph:kMorph});
 const kHubBlend=(box,lv)=>makeSubHub(box,lv,[["blend","🔗 Blend CVC"],["segment","🔊 Sound Boxes"],["magice","🪄 Magic E"],["decodable","📖 Decodable Readers"],["wordfam","🏘️ Word Families"],["build","✏️ Hear & Spell"],["missing","✏️ Missing Vowel"],["tricky","❤️ Sight Words"],["phrases","💬 Everyday Talk"]],{blend:kBlend,segment:kSegment,magice:kMagicE,decodable:kDecodableBooks,wordfam:kWordFamilies,build:kBuild,missing:kMissing,tricky:kTricky,phrases:kPhrases});
 const kHubFluency=(box,lv)=>makeSubHub(box,lv,[["kidlink","🔗 Kids Linking"],["dialog","🗣️ Mini-Dialogues"],["phrases","💬 Modern Talk"],["sentences","📝 Sentences"]],{kidlink:kKidLink,dialog:kDialog,phrases:kPhrases,sentences:kSent});
 const APP_VER="70";
