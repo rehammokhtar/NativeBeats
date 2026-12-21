@@ -1280,33 +1280,38 @@ function openLesson(k,i){curLesson=k+i;try{localStorage.setItem("soundnative_las
   ${l.pairs?`<h3>Hear the difference</h3><p class="hint">Tap each word. Then try saying both.</p><p class="ar">دوسي على كل كلمة، وبعدين جربي تقولي الاتنين.</p><div class="pairs">${l.pairs.map(p=>`<div class="pair"><button data-say="${esc(p[0])}" data-rate="0.8">${esc(p[0])}</button><button data-say="${esc(p[1])}" data-rate="0.8">${esc(p[1])}</button></div>`).join("")}</div>`:""}
   <h3>Listen and practise</h3>
   <p class="hint">🐢 slow → ▶ native → repeat aloud → notice stress and linking.</p>
-  ${l.ex.map(x=>`<div class="ex"><div class="ex-t">${sylHTML(x[0])}</div>${x[1]?`<div class="sl">sounds like: <b>${esc(x[1])}</b></div>`:""}${x[2]?`<p class="ar">${esc(x[2])}</p>`:""}${pw(x[0])}</div>`).join("")}
+  ${l.ex.map((x,j)=>`<div class="ex"><div class="ex-t">${sylHTML(x[0])}</div>${x[1]?`<div class="sl">sounds like: <b>${esc(x[1])}</b></div>`:""}${x[2]?`<p class="ar">${esc(x[2])}</p>`:""}${pw(x[0])}<button type="button" class="b alt sm" data-check-pron="${j}">🎙️ Check my pronunciation</button><p class="note" data-pron-feedback="${j}" aria-live="polite" hidden></p></div>`).join("")}
+  <p class="note">Free in-lesson check: your browser listens in American English and compares what it hears with this example.</p>
   ${l.quiz!=="none"?`<h3>Quick test</h3><div class="quiz" id="quiz-${k}"></div>`:""}
-  <section class="card nb-lesson-ai">
-    <h3>🤖 Practice with AI Coach</h3>
-    <p class="hint" style="margin:0">Practise this lesson's exact sound or rule with a short, guided AI coaching round.</p>
-    <p class="ar">اتدرّبي مع AI Coach على نفس الصوت أو القاعدة الموجودة في الدرس، خطوة بخطوة.</p>
-    <button type="button" class="b sun" id="lessonAiCoachBtn">🎯 Start lesson practice</button>
-    <p class="note" style="margin:8px 0 0">AI can coach your typed answer and practice plan, but it cannot hear or score your spoken pronunciation here.</p>
-  </section>
   <div class="row" style="margin-top:20px"><button class="b sun" data-done="${k}:${i}">${S.done[k+i]?"✓ Done":"✓ Mark lesson done (+20 XP)"}</button>${i+1<KIND[k].length?`<button class="b alt" data-open="${k}:${i+1}">Next lesson →</button>`:""}</div>`;
   const q=$("quiz-"+k);
   if(q){if(l.quiz==="pairs")pairQuiz(q,l.pairs);if(l.quiz==="stress")stressQuiz(q,l.items);if(l.quiz==="choose")chooseQuiz(q,l.items)}
 
-  const lessonText = value => Array.isArray(value) ? (value[0] || "") : (typeof value === "string" ? value : "");
-  const coachContext = {
-    source: "Adult lesson",
-    title: l.t,
-    focus: l.ipa || l.t,
-    explanation: lessonText(l.how),
-    why: lessonText(l.why),
-    tip: lessonText(l.tip),
-    examples: (l.ex || []).slice(0, 6).map(x => Array.isArray(x) ? x[0] : String(x)),
-    contrasts: (l.pairs || []).slice(0, 6).map(x => Array.isArray(x) ? x.join(" vs ") : String(x)),
-    accent: "English pronunciation; use the accent reference shown by the lesson."
-  };
-  $("lessonAiCoachBtn").onclick = () => window.dispatchEvent(new CustomEvent("nativebeats:ai-practice", { detail: coachContext }));
-
+  const cleanWords = value => value.toLowerCase().replace(/[^a-z0-9\s]/g," ").trim().split(/\s+/).filter(Boolean);
+  box.querySelectorAll("[data-check-pron]").forEach(btn => {
+    const j = +btn.dataset.checkPron, target = l.ex[j][0];
+    const feedback = box.querySelector("[data-pron-feedback="+j+"]"), label = btn.textContent;
+    btn.onclick = () => {
+      feedback.hidden = false;
+      feedback.textContent = T("Listening... say the example aloud.","بسمعك... قولي المثال بصوت واضح.");
+      listen(btn,label,heard => {
+        const expected = cleanWords(target), spoken = cleanWords(heard);
+        const dp = Array.from({length:expected.length+1},()=>Array(spoken.length+1).fill(0));
+        for(let a=expected.length-1;a>=0;a--) for(let b=spoken.length-1;b>=0;b--)
+          dp[a][b] = expected[a]===spoken[b] ? dp[a+1][b+1]+1 : Math.max(dp[a+1][b],dp[a][b+1]);
+        const missing = []; let a=0,b=0;
+        while(a<expected.length && b<spoken.length) {
+          if(expected[a]===spoken[b]) {a++;b++}
+          else if(dp[a+1][b]>=dp[a][b+1]) missing.push(expected[a++]);
+          else b++;
+        }
+        while(a<expected.length) missing.push(expected[a++]);
+        feedback.textContent = missing.length===0
+          ? T("I heard: "+heard+". Nice match. Try the next example.","سمعت: "+heard+". تطابق كويس. جربي المثال اللي بعده.")
+          : T("I heard: "+heard+". Try again, focusing on: "+missing.join(", ")+".","سمعت: "+heard+". جربي تاني وركزي على: "+missing.join("، ")+".");
+      });
+    };
+  });
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("click",e=>{
