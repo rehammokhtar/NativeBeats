@@ -289,8 +289,9 @@ body.show-ar .ar-peek{display:none}
 .app-main main.band{padding-top:18px;padding-bottom:80px}
 .app-main .wrap{max-width:920px}
 @media (max-width:860px){
-  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);transition:transform .22s ease;width:270px;max-width:84vw}
-  body.sb-open .sidebar{transform:translateX(0)}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translate3d(-105%,0,0);transition:transform .22s ease;width:min(320px,88vw);max-width:88vw;box-sizing:border-box;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+  .sidebar .nav{flex:1 0 auto;min-height:0;align-content:flex-start}
+  body.sb-open .sidebar{transform:translate3d(0,0,0)}
   body.sb-open .sb-backdrop{display:block}
   .sb-toggle{display:inline-flex}
   .sb-close{display:inline-block}
@@ -893,7 +894,15 @@ const KIND={sounds:SOUNDS,linking:LINKS,stress:STRESS};
 
 /* ================= STATE ================= */
 let S={days:{},xp:0,done:{},checks:[],items:[],rate:.95,voice:"",ar:false,rd:0,wf:0};
-try{const v=JSON.parse(localStorage.getItem("soundnative")||"null");if(v)S=Object.assign(S,v)}catch(e){}
+try{const v=JSON.parse(localStorage.getItem("soundnative")||"null");if(v&&typeof v==="object")S=Object.assign(S,v)}catch(e){}
+S.days=S.days&&typeof S.days==="object"?S.days:{};
+S.done=S.done&&typeof S.done==="object"?S.done:{};
+S.checks=Array.isArray(S.checks)?S.checks:[];
+S.items=Array.isArray(S.items)?S.items.filter(x=>x&&typeof x==="object"):[];
+S.xp=Number.isFinite(+S.xp)?+S.xp:0;
+S.rate=Number.isFinite(+S.rate)?Math.max(.5,Math.min(1.5,+S.rate)):.95;
+S.rd=Number.isFinite(+S.rd)?Math.max(0,Math.floor(+S.rd)):0;
+S.wf=Number.isFinite(+S.wf)?Math.max(0,Math.floor(+S.wf)):0;
 function save(){try{localStorage.setItem("soundnative",JSON.stringify(S))}catch(e){}}
 function bump(){const d=today();S.days[d]=(S.days[d]||0)+1;save();renderHead()}
 function addXP(n){S.xp+=n;bump()}
@@ -1154,16 +1163,41 @@ function refreshKidsNav(){
 }
 let cur="today";
 let MODE="adults";try{MODE=localStorage.getItem("soundnative_mode")||"adults"}catch(e){}
-function go(k){cur=k;const activeNavGroup=ADULT_NAV_GROUPS.find(g=>g.items.includes(k));if(activeNavGroup)navExpandedGroup=activeNavGroup.id;hush();document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));
-  if(k==="kids")MODE="kids";else if(k!=="settings")MODE="adults";try{localStorage.setItem("soundnative_mode",MODE)}catch(e){}
+if(MODE!=="kids"&&MODE!=="adults")MODE="adults";
+function showSectionError(k,error){
+  console.error("NativeBeats section render failed:",k,error);
+  const panel=$("p-"+k);if(!panel)return;
+  let box=panel.querySelector("[data-render-error]");
+  if(!box){box=document.createElement("div");box.dataset.renderError="1";box.className="card";panel.append(box)}
+  box.innerHTML='<h3>We could not load this section.</h3><p class="hint">Your saved progress is preserved. Try loading the section again.</p><button type="button" class="b sun" data-render-retry>Retry</button>';
+  box.querySelector("[data-render-retry]").onclick=()=>{box.remove();go(k)};
+}
+function go(k){
+  cur=k;
+  const activeNavGroup=ADULT_NAV_GROUPS.find(g=>g.items.includes(k));if(activeNavGroup)navExpandedGroup=activeNavGroup.id;
+  hush();
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));
+  if(k==="kids")MODE="kids";else if(k!=="settings")MODE="adults";
+  if(MODE==="kids"&&(!Array.isArray(KS.list)||!KS.list.length))MODE="adults";
+  try{localStorage.setItem("soundnative_mode",MODE)}catch(e){}
   document.body.classList.toggle("kids-mode",MODE==="kids");
   if($("kidsBnav")){$("kidsBnav").innerHTML="";$("kidsBnav").hidden=true;}
-  const curKidLv=(typeof kid==="function"&&kid())?+kid().lv:2;
-  const subHTML=cur==="settings"?"":MODE==="kids"
-    ?renderKidsSubnav(curKidLv,window._kTab||"home")
-    :renderAdultSubnav(cur);
-  $("nav").innerHTML=`<div class="modebar"><button data-mode="adults" class="${MODE==="adults"&&cur!=="settings"?"on":""}">👩 Adults</button><button data-mode="kids" class="${MODE==="kids"&&cur!=="settings"?"on":""}">🧒 Kids</button><button data-k="settings" class="${cur==="settings"?"on":""}">⚙️</button></div>`+subHTML;
-  if(k==="today")renderToday();if(k==="engsounds")renderEngSounds();if(KIND[k]&&$(k+"-lesson").hidden)renderList(k);if(k==="review")renderReview();if(k==="kids")renderKids();if(k==="work")renderWork();setTimeout(attachArPeeks,60)}
+  const currentKid=typeof kid==="function"?kid():null;
+  const curKidLv=currentKid&&[1,2,3].includes(+currentKid.lv)?+currentKid.lv:2;
+  try{
+    const subHTML=cur==="settings"?"":MODE==="kids"
+      ?renderKidsSubnav(curKidLv,window._kTab||"home")
+      :renderAdultSubnav(cur);
+    $("nav").innerHTML=`<div class="modebar"><button data-mode="adults" class="${MODE==="adults"&&cur!=="settings"?"on":""}">👩 Adults</button><button data-mode="kids" class="${MODE==="kids"&&cur!=="settings"?"on":""}">🧒 Kids</button><button data-k="settings" class="${cur==="settings"?"on":""}">⚙️</button></div>`+subHTML;
+    if(k==="today")renderToday();
+    if(k==="engsounds")renderEngSounds();
+    if(KIND[k]&&$(k+"-lesson").hidden)renderList(k);
+    if(k==="review")renderReview();
+    if(k==="kids")renderKids();
+    if(k==="work")renderWork();
+    setTimeout(attachArPeeks,60);
+  }catch(error){showSectionError(k,error)}
+}
 $("nav").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   document.body.classList.remove("sb-open");
@@ -1552,7 +1586,7 @@ function renderReview(){const q=due(),c=$("rvCard");
 
 /* ================= TODAY ================= */
 function nextLesson(k){const L=KIND[k];const i=L.findIndex((_,j)=>!S.done[k+j]);return i<0?Math.floor(Math.random()*L.length):i}
-function renderToday(){renderTodayExtra();
+function renderToday(){try{renderTodayExtra()}catch(error){console.error("Today extras failed to load:",error);$("todayExtra").innerHTML='<div class="card"><p class="hint">Some optional home content could not load. Your lessons are still available below.</p></div>'}
   const t=[["sounds","1 · Sound"],["linking","2 · Linking secret"],["stress","3 · Stress & rhythm"]].map(([k,lab])=>{const i=nextLesson(k),l=KIND[k][i];
     return `<button class="tile ${S.done[k+i]?"done":""}" data-open="${k}:${i}"><span class="k">${lab}</span><b>${esc(l.t)}</b><span class="ar">${esc(l.ta)}</span></button>`}).join("");
   const P=PASSAGES[S.rd%PASSAGES.length],f=WF[S.wf%WF.length],dn=due().length;
@@ -1605,7 +1639,9 @@ const KST={1:[],2:[]};
 const STICK=["🦄","🚀","🌈","🦖","🍦","🎈","🐬","🏆","🌟","🦋","🎁","🐼","🍭","🚂","🧸","🐳","🌻","🎨"];
 const CHEERS=["Great job!","Well done!","Super!","Amazing!","You did it!","Fantastic!"];
 let KS={list:[],cur:0};
-try{KS=Object.assign(KS,JSON.parse(localStorage.getItem("soundnative_kids")||"{}"))}catch(e){}
+try{const v=JSON.parse(localStorage.getItem("soundnative_kids")||"null");if(v&&typeof v==="object")KS=Object.assign(KS,v)}catch(e){}
+KS.list=Array.isArray(KS.list)?KS.list.filter(x=>x&&typeof x==="object"):[];
+KS.cur=Number.isInteger(+KS.cur)&&+KS.cur>=0&&+KS.cur<KS.list.length?+KS.cur:0;
 const ksave=()=>{try{localStorage.setItem("soundnative_kids",JSON.stringify(KS))}catch(e){}};
 const kid=()=>KS.list[KS.cur];
 function burst(e,msg){const o=$("kBurst");o.innerHTML=`<div>${e}</div>${msg?`<b>${esc(msg)}</b>`:""}`;o.hidden=false;clearTimeout(burst.t);burst.t=setTimeout(()=>{o.hidden=true},1400)}
@@ -3955,8 +3991,13 @@ function kReport(box){const k=kid(),days=Object.keys(k.days||{}),wk=Object.entri
   kDone("report")}
 
 /* ================= BOOT ================= */
-applyLang();renderHead();loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
-renderAISet();renderRead();showWF();go(MODE==="kids"?"kids":"today");
+/* Build the core navigation before optional panels. */
+applyLang();renderHead();
+go(MODE==="kids"?"kids":"today");
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+try{renderAISet()}catch(e){console.warn("AI settings panel init skipped",e)}
+try{renderRead()}catch(e){console.warn("Reading panel init skipped",e)}
+try{showWF()}catch(e){console.warn("Word family panel init skipped",e)}
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")}catch(e){}
 }
 </script>
