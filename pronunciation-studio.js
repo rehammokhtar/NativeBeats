@@ -109,7 +109,7 @@ const soundLabels = {
   "/u/": "OO vowel · /u/ · food"
 };
 
-let accent = "ssbe";
+let accent = "ga";
 let selectedWord = "think";
 let selectedSound = "/θ/";
 let voices = [];
@@ -229,7 +229,6 @@ root.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div><b>Choose your accent reference</b><div class="hint" style="margin:2px 0">Choose which pronunciation system the IPA uses. Your device may not have a matching reference voice.</div></div>
       <select class="ps-select" id="ps-accent" aria-label="Pronunciation model">
-        <option value="ssbe">British · SSBE</option>
         <option value="ga">American · General American</option>
       </select>
     </div>
@@ -266,14 +265,13 @@ root.innerHTML = `
     <p class="ps-note">Use the sentence playback controls in step 1 to hear this example.</p>
     <div class="ps-note">Blue = stronger beat. The arrow shows where to link the words smoothly; do not add an extra sound. These are teaching cues, not measured stress results.</div>
   </div>
-  <div class="ps-note">Word and sound-example playback use your device's English text-to-speech voice. The sound button plays real words containing the selected sound; it does not claim to produce a studio-recorded isolated phoneme. No learner audio is uploaded or saved by this demo.</div>
+  <div class="ps-note">Word and sound-example playback use an American English (en-US) device voice when available. The sound button plays real words containing the selected sound; it does not claim to produce a studio-recorded isolated phoneme. No learner audio is uploaded or saved by this demo.</div>
   <div id="ps-practice-history" aria-live="polite"></div>
 `;
 
 function chooseVoice() {
   const prefix = accent === "ssbe" ? "en-GB" : "en-US";
-  return voices.find(v => v.lang.toLowerCase().startsWith(prefix.toLowerCase())) ||
-    voices.find(v => v.lang.toLowerCase().startsWith("en")) || null;
+  return voices.find(v => v.lang.toLowerCase().startsWith(prefix.toLowerCase())) || null;
 }
 
 function speak(text, rate = 0.92) {
