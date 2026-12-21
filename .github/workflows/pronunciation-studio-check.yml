@@ -1,0 +1,46 @@
+name: Pronunciation Studio checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "pronunciation-studio.js"
+      - "docs/TAP_TO_LEARN_PRONUNCIATION_SPEC.md"
+      - ".github/workflows/pronunciation-studio-check.yml"
+  push:
+    branches: [feature/tap-to-learn-pronunciation]
+    paths:
+      - "index.html"
+      - "pronunciation-studio.js"
+      - ".github/workflows/pronunciation-studio-check.yml"
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check pronunciation-studio.js
+      - name: Verify app integration points
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const js = fs.readFileSync('pronunciation-studio.js', 'utf8');
+          const checks = [
+            ['navigation item', html.includes('["pronunciation","🗣️ Pronunciation Studio"]')],
+            ['panel mount point', html.includes('id="p-pronunciation"')],
+            ['module script', html.includes('src="pronunciation-studio.js"')],
+            ['studio mount lookup', js.includes('getElementById("pronunciation-studio")')],
+            ['no fabricated assessment', js.includes('No detected error is shown here.')],
+            ['connected speech section', js.includes('Connected speech & sentence stress')]
+          ];
+          for (const [name, ok] of checks) {
+            console.log(`${ok ? 'PASS' : 'FAIL'}: ${name}`);
+          }
+          if (checks.some(([, ok]) => !ok)) process.exit(1);
+          NODE

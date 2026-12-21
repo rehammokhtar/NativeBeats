@@ -1,0 +1,78 @@
+name: NativeBeats Pronunciation Studio checks
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "pronunciation-studio.js"
+      - "lesson-ai-practice.js"
+      - "sw.js"
+      - ".github/workflows/pronunciation-analysis-check.yml"
+  push:
+    branches: [feature/pronunciation-analysis-feedback]
+    paths:
+      - "index.html"
+      - "pronunciation-studio.js"
+      - "lesson-ai-practice.js"
+      - "sw.js"
+      - ".github/workflows/pronunciation-analysis-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  studio-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check pronunciation-studio.js
+          node --check lesson-ai-practice.js
+      - name: Check app and coaching integration
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const studio = fs.readFileSync('pronunciation-studio.js', 'utf8');
+          const coach = fs.readFileSync('lesson-ai-practice.js', 'utf8');
+          const scriptStart = html.indexOf('<script>' + String.fromCharCode(10) + '{');
+          const scriptEnd = html.indexOf('</script>', scriptStart);
+          if (scriptStart < 0 || scriptEnd < 0) throw new Error('Inline app script not found');
+          const inline = html.slice(scriptStart + '<script>'.length, scriptEnd);
+          fs.writeFileSync('/tmp/nativebeats-inline.js', inline);
+          const syntax = spawnSync(process.execPath, ['--check', '/tmp/nativebeats-inline.js'], { encoding: 'utf8' });
+          if (syntax.status !== 0) throw new Error(syntax.stderr || 'Inline app syntax failed');
+          const checks = [
+            ['AI Coach destination', html.includes('id="p-coach"')],
+            ['generic lesson AI action', html.includes('id="lessonAiCoachBtn"')],
+            ['Reading passage AI action', html.includes('id="rdAiCoachBtn"')],
+            ['word-family lesson AI action', html.includes('id="wfAiCoachBtn"')],
+            ['everyday-English lesson AI action', html.includes('id="workAiCoachBtn"')],
+            ['scene-based lesson AI action', html.includes('id="scAiCoach"')],
+            ['shadowing lesson AI action', html.includes('id="shAiCoach"')],
+            ['AI bridge without exposing API key', html.includes('window.NativeBeatsAI = {') && !html.includes('getKey:')],
+            ['Pronunciation Studio AI action', studio.includes('id="ps-ai-coach"')],
+            ['shared lesson coaching event', coach.includes('nativebeats:ai-practice')],
+            ['no audio recording in coach module', !coach.includes('MediaRecorder') && !coach.includes('getUserMedia')],
+            ['Adults navigation uses grouped dropdown', html.includes('function renderAdultSubnav(current)') && html.includes('Choose an Adults section')],
+            ['Kids navigation uses age-specific dropdown', html.includes('function renderKidsSubnav(level,current)') && html.includes('Choose a Kids learning section')],
+            ['duplicate Kids tab navigation removed', !html.includes('data-knav=') && !html.includes('data-kb=')],
+            ['Kids level changes refresh navigation options', html.includes('function refreshKidsNav()') && html.includes('refreshKidsNav();kHead();kHome();')],
+            ['Kids tab content stays directly below its tab row', html.includes('class="k-subhub-panel" role="tabpanel"') && html.includes('aria-controls="khBody"') && html.includes('.k-subhub-panel{display:block')],
+            ['Song sync uses a single animation loop', html.includes('!au.paused&&!au.ended&&!raf') && html.includes('raf=0;syncToAudio()')],
+            ['Reading playback cancels stale sequences', html.includes('let rdPlaybackToken=0,rdActiveButton=null') && html.includes('token!==rdPlaybackToken') && html.includes('function cancelReadGroups()')]
+          ];
+          for (const [name, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'}: ${name}`);
+          if (checks.some(([, ok]) => !ok)) process.exit(1);
+          NODE
+      - name: Check learner-facing scope
+        run: |
+          ! grep -q "pronunciation-analysis.js" index.html
+          ! grep -q "Try & analyse" index.html pronunciation-studio.js
+          ! grep -q "ps-pronunciation-analysis" index.html pronunciation-studio.js
+          grep -q '"/θ/"' pronunciation-studio.js
